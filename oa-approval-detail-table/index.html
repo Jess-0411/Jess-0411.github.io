@@ -32,8 +32,11 @@
   .steps { display: flex; align-items: stretch; gap: clamp(14px, 2vw, 32px); align-self: stretch; }
   .steps span { display: grid; place-items: center; white-space: nowrap; color: var(--muted); border-bottom: 2px solid transparent; padding-top: 2px; }
   .steps [aria-current] { color: var(--green-dark); font-weight: 700; border-color: var(--green); }
-  .preview-entry { justify-self: end; display: flex; align-items: stretch; gap: 1px; white-space: nowrap; }
-  .preview-entry > .button { border-radius: 8px 0 0 8px; }
+  .preview-entry { justify-self: end; display: flex; align-items: center; gap: 7px; white-space: nowrap; }
+  .preview-toggle { display: flex; align-items: stretch; gap: 1px; }
+  .preview-toggle > .button { border-radius: 8px 0 0 8px; }
+  .prd-trigger { min-width: 42px; min-height: 30px; border: 1px solid var(--border); border-radius: 6px; background: #fff; color: var(--muted); font-size: 11px; padding: 4px 8px; }
+  .prd-trigger:hover { border-color: #9dc4b6; color: var(--green-dark); }
   .preview-options { position: relative; }
   .preview-options summary { display: grid; place-items: center; list-style: none; height: 100%; padding: 0 11px; border: 1px solid var(--green); border-radius: 0 8px 8px 0; background: var(--green); color: #fff; cursor: pointer; }
   .preview-options summary::-webkit-details-marker { display: none; }
@@ -168,6 +171,10 @@
   .choices label { display: inline-flex; align-items: center; gap: 2px; overflow-wrap: anywhere; }
   .choices input { margin-left: 0; }
   .field-error { color: var(--error); font-size: 12px; }
+  .detail-error { color: var(--error); background: #fff3f2; border: 1px solid #eed7d4; border-radius: 6px; padding: 6px 8px; font-size: 12px; margin-bottom: 8px; }
+  .row-error { margin: 0 0 6px; white-space: normal; }
+  .row-error.table-error { min-width: 88px; margin: 4px 0 0; }
+  .detail-error:focus, .row-error:focus { outline: 2px solid var(--error); outline-offset: 2px; }
   [aria-invalid="true"] { border-color: var(--error); }
   .preview-detail { border: 0; border-radius: 0; padding: 0; }
   .preview-detail .detail-head { margin-bottom: 10px; }
@@ -197,6 +204,32 @@
   [data-layout="mobile"] .preview-footer { padding: 12px 14px max(12px, env(safe-area-inset-bottom)); }
   [data-layout="mobile"] .preview-cancel { display: none; }
   [data-layout="mobile"] .preview-submit { width: 100%; min-height: 46px; font-size: 16px; }
+  body:has(.prd-dialog[open]) { overflow: hidden; }
+  .prd-dialog { width: min(920px, calc(100% - 24px)); max-width: none; max-height: none; margin: auto; padding: 0; border: 1px solid var(--border); border-radius: 14px; background: #fff; color: #253831; box-shadow: 0 18px 62px #162b2352; }
+  .prd-dialog::backdrop { background: #182a246c; }
+  .prd-shell { display: grid; grid-template-rows: auto minmax(0, 1fr); max-height: min(860px, calc(100dvh - 36px)); }
+  .prd-header { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 8px; border-bottom: 1px solid var(--border); padding: 16px 16px 13px 24px; }
+  .prd-header h2 { font-size: 19px; }
+  .prd-header .muted { margin-top: 3px; }
+  .prd-close { font: 23px/1 system-ui, sans-serif; min-height: 32px; padding: 2px 8px; }
+  .prd-body { min-width: 0; overflow: auto; overscroll-behavior: contain; padding: 19px 24px 25px; }
+  .prd-nav { display: flex; flex-wrap: wrap; gap: 8px 15px; margin-bottom: 19px; font-size: 13px; }
+  .prd-nav a { color: var(--green-dark); text-underline-offset: 3px; }
+  .prd-section { scroll-margin: 16px; padding: 16px 0; border-top: 1px solid var(--border); overflow-wrap: anywhere; }
+  .prd-section h3 { font-size: 16px; margin-bottom: 8px; }
+  .prd-section h4 { font-size: 13px; margin: 12px 0 5px; }
+  .prd-section p + p { margin-top: 8px; }
+  .prd-section ul, .prd-section ol { margin: 6px 0 0; padding-left: 1.5em; }
+  .prd-section li + li { margin-top: 6px; }
+  .prd-section .table-scroll { margin-top: 10px; }
+  .prd-section table { font-size: 13px; }
+  .prd-section th:not(.index), .prd-section td:not(.index) { min-width: 0; max-width: none; }
+  .prd-section th, .prd-section td { padding: 8px 9px; }
+  .prd-module, .prd-priority, .prd-type { white-space: nowrap; }
+  .prd-functions { min-width: 680px; }
+  .prd-section pre { margin: 9px 0 0; padding: 10px; overflow: auto; border-radius: 6px; background: #f3f7f5; }
+  .prd-section code { font: 12px/1.5 ui-monospace, Consolas, monospace; }
+  .prd-review { margin-bottom: 18px; padding: 11px 13px; border-left: 3px solid var(--green); background: #eff7f3; }
   .toast { position: fixed; top: 80px; left: 50%; transform: translateX(-50%); z-index: 2; background: #21493b; color: #fff; border-radius: 8px; padding: 8px 14px; max-width: calc(100vw - 24px); box-shadow: 0 4px 16px #173b3033; }
   @media (min-width: 761px) {
     .workspace { min-height: 0; height: calc(100dvh - 70px); }
@@ -220,6 +253,11 @@
     .tile-grid { grid-template-columns: 1fr; }
     #preview[data-layout="mobile"] { width: 100vw; height: 100dvh; border-radius: 0; box-shadow: none; }
     [data-layout="mobile"] .preview-heading { padding-top: env(safe-area-inset-top); }
+    .prd-header { padding: 13px 10px 11px 14px; }
+    .prd-header h2 { font-size: 16px; }
+    .prd-body { padding: 14px; }
+    .prd-trigger { min-width: 34px; padding-inline: 5px; }
+    .preview-entry { gap: 4px; }
   }
   @media (max-width: 375px) {
     .workspace { grid-template-columns: 1fr; }
@@ -233,14 +271,17 @@
   <div class="brand"><span class="brand-icon" aria-hidden="true">▤</span><div><small>OA 审批</small><h1 id="template-title">测试审批001</h1></div></div>
   <nav class="steps" aria-label="审批配置步骤"><span>基础信息</span><span aria-current="step">审批表单</span><span>审批流程</span><span>高级设置</span></nav>
   <div class="preview-entry">
-    <button class="button primary" type="button" data-action="preview" data-device="auto" aria-haspopup="dialog">预览填写</button>
-    <details class="preview-options">
-      <summary aria-label="选择预览端"></summary>
-      <div class="preview-options-panel">
-        <button type="button" data-action="preview" data-device="pc" aria-haspopup="dialog">PC 端预览</button>
-        <button type="button" data-action="preview" data-device="mobile" aria-haspopup="dialog">移动端预览</button>
-      </div>
-    </details>
+    <div class="preview-toggle">
+      <button class="button primary" type="button" data-action="preview" data-device="auto" aria-haspopup="dialog">预览填写</button>
+      <details class="preview-options">
+        <summary aria-label="选择预览端"></summary>
+        <div class="preview-options-panel">
+          <button type="button" data-action="preview" data-device="pc" aria-haspopup="dialog">PC 端预览</button>
+          <button type="button" data-action="preview" data-device="mobile" aria-haspopup="dialog">移动端预览</button>
+        </div>
+      </details>
+    </div>
+    <button class="prd-trigger" id="open-prd" type="button" aria-haspopup="dialog" aria-controls="prd-dialog">PRD</button>
   </div>
 </header>
 
@@ -275,6 +316,131 @@
   </form>
 </dialog>
 
+<dialog class="prd-dialog" id="prd-dialog" aria-labelledby="prd-title">
+  <div class="prd-shell">
+    <header class="prd-header">
+      <div><h2 id="prd-title">审批表单「明细/表格」PRD</h2><p class="muted">适用于 OA 审批表单配置、填写及提交</p></div>
+      <button class="button prd-close" type="button" id="close-prd" aria-label="关闭 PRD" autofocus>×</button>
+    </header>
+    <div class="prd-body" id="prd-body">
+      <nav class="prd-nav" aria-label="PRD 章节快捷入口">
+        <a href="#prd-functions">功能与规则</a><a href="#prd-flow">流程交互</a><a href="#prd-data">后端数据契约</a><a href="#prd-acceptance">验收标准</a>
+      </nav>
+      <p class="prd-review"><strong>后端复核结论</strong> 本文明确了模板保存、发布和申请提交的校验责任，以及回显、错误定位和重复提交的处理规则。正式开发需将文中的逻辑接口映射到 OA 现有服务，并完成权限、版本和流程联调。</p>
+
+      <section class="prd-section" aria-labelledby="prd-background">
+        <h3 id="prd-background" tabindex="-1">1. 背景与目标</h3>
+        <p>在一张 OA 审批单中采集多条结构一致的明细。模板管理员配置一组子控件，申请人按记录重复填写。列表和表格共用同一份配置与明细数据。</p>
+      </section>
+
+      <section class="prd-section" aria-labelledby="prd-users">
+        <h3 id="prd-users" tabindex="-1">2. 用户与使用场景</h3>
+        <ul>
+          <li><strong>模板管理员</strong> 配置明细标题、动作名称、填写方式、子控件顺序及必填项。</li>
+          <li><strong>申请人</strong> 在 PC 或移动端填写多条记录，按错误提示修正后提交。</li>
+          <li><strong>审批人</strong> 在审批详情查看提交时的字段配置和记录顺序，例如一张领用申请中的多种物品。</li>
+        </ul>
+      </section>
+
+      <section class="prd-section" aria-labelledby="prd-scope">
+        <h3 id="prd-scope" tabindex="-1">3. 需求范围</h3>
+        <h4>In Scope</h4><p>明细配置、两种填写方式、明细行增删、校验提示，以及正式 OA 的模板版本、提交校验和历史回显规则。当前页面运行本地配置和填写预览，提交触发预览校验。</p>
+        <h4>Out of Scope</h4><p>审批条件和路由设计、明细嵌套、批量导入、公式计算和合计、打印样式，以及附件服务及关联审批单服务的独立建设。</p>
+      </section>
+
+      <section class="prd-section" aria-labelledby="prd-functions">
+        <h3 id="prd-functions" tabindex="-1">4. 功能需求列表</h3>
+        <div class="table-scroll" tabindex="0" aria-label="功能需求列表，可横向滚动"><table class="prd-functions">
+          <thead><tr><th scope="col">功能模块</th><th scope="col">功能点</th><th scope="col">需求描述</th><th scope="col">优先级（P0 / P1 / P2）</th><th scope="col">备注说明</th></tr></thead>
+          <tbody>
+            <tr><td class="prd-module">模板配置</td><td>添加明细组</td><td>在表单外层点击或拖入「明细/表格」。支持多个组，每组独立计数，禁止组内再添加明细组。</td><td class="prd-priority">P0</td><td>原型支持</td></tr>
+            <tr><td class="prd-module">模板配置</td><td>配置组属性</td><td>标题上限 50 字，动作名称上限 20 字。空白使用默认值「明细/表格」和「添加明细」。填写方式为列表或表格，新建组默认列表。</td><td class="prd-priority">P0</td><td>原型支持</td></tr>
+            <tr><td class="prd-module">子控件</td><td>添加和编辑</td><td>每组最多 10 个子控件，同类控件可重复添加。支持编辑标题和必填、上移、下移和删除。文本及数字控件可编辑输入提示，单选和多选可编辑选项。</td><td class="prd-priority">P0</td><td>九种类型见第 7 节</td></tr>
+            <tr><td class="prd-module">模板发布</td><td>草稿与校验</td><td>草稿可保存 0–10 个子控件。发布时每组须包含 1–10 个子控件，服务端核验层级、子控件类型、属性和选项，发布成功后生成版本。</td><td class="prd-priority">P0</td><td>正式 OA 接入项</td></tr>
+            <tr><td class="prd-module">申请填写</td><td>布局和记录操作</td><td>列表每条记录纵向排列，表格每条记录一行、每个子字段一列。可新增和删除记录。切换模式或预览端保留输入值、记录顺序和稳定标识。</td><td class="prd-priority">P0</td><td>原型支持</td></tr>
+            <tr><td class="prd-module">提交校验</td><td>校验明细组及字段</td><td>每个明细组至少一条有效记录。每条保留记录须至少填写一个有效值，并通过其必填和格式校验。失败时定位到组、行或字段。</td><td class="prd-priority">P0</td><td>原型本地校验，正式 OA 服务端复核</td></tr>
+            <tr><td class="prd-module">审批数据</td><td>历史回显与重试</td><td>申请绑定提交使用的模板版本，历史详情按该版本和提交顺序回显。相同请求重试返回原审批单，表单或权限校验失败时整单拒绝。</td><td class="prd-priority">P0</td><td>正式 OA 接入项</td></tr>
+          </tbody>
+        </table></div>
+      </section>
+
+      <section class="prd-section" aria-labelledby="prd-flow">
+        <h3 id="prd-flow" tabindex="-1">5. 核心流程与交互说明</h3>
+        <ol>
+          <li><strong>配置模板</strong> 添加并选中明细组后，左侧点击常规控件或拖入组内即可添加。达到 10 个时提示上限，删除一个后可继续添加。选中子控件可编辑或调整顺序。组内字段均配完后，进入正式 OA 发布校验。</li>
+          <li><strong>填写申请</strong> 有子控件的明细组默认展示一条空记录。新增时按当前字段顺序创建空记录，删除时仅移除该条及其值，并重排显示序号。PC 使用右侧抽屉，移动端使用全屏表单。表格列溢出时在组内横向滚动。</li>
+          <li><strong>提交申请</strong> 点击「发起审批」或「提交」后，先校验组、行和字段。校验失败时保留输入并定位首个错误。原型成功时显示预览校验通过。正式 OA 通过前后端校验后创建审批单并进入审批流程。</li>
+        </ol>
+      </section>
+
+      <section class="prd-section" aria-labelledby="prd-boundaries">
+        <h3 id="prd-boundaries" tabindex="-1">6. 异常场景与边界条件</h3>
+        <ul>
+          <li><strong>没有子控件</strong> 填写预览禁用新增明细，提交提示返回表单设计补齐。正式发布接口阻止空组进入已发布版本。</li>
+          <li><strong>没有记录</strong> 可删除最后一行，提交时在对应组提示「请至少添加一条有效明细」。全空的保留行须填写或删除。纯空白文本、空数组按空值处理，数字 0 按有效值处理。</li>
+          <li><strong>格式与必填错误</strong> 有值的可选字段也须通过格式校验。日期时间区间须同时填写起止时间，结束时间须晚于或等于开始时间。未知字段、无效选项、越权附件及关联单由服务端拒绝。</li>
+          <li><strong>模板变化和并发</strong> 新申请所用版本已失效时，提示重新加载最新模板并保留当次输入供核对。已提交审批按原版本回显。草稿更新使用修订号，冲突时禁止静默覆盖。</li>
+        </ul>
+      </section>
+
+      <section class="prd-section" aria-labelledby="prd-data">
+        <h3 id="prd-data" tabindex="-1">7. 数据口径与埋点需求</h3>
+        <h4>【假设】模板、申请与错误契约</h4>
+        <p>以下为正式 OA 的逻辑接口，接入时对接现有接口路径。模板按数组顺序保存控件及子控件，行也按数组顺序存储。组、字段、选项和行均使用稳定 ID，标题、行号和填写方式仅用于展示。</p>
+        <ul>
+          <li><strong>读取、保存和发布模板</strong> 读取返回 <code>templateId</code>、已发布的 <code>templateVersionId</code> 和字段结构。保存草稿提交 <code>templateId</code>、<code>draftRevision</code> 与控件配置，成功返回新修订号。明细包含 <code>controlId</code>、类型 <code>detail</code>、标题、动作名称、<code>mode</code> 和有序子字段。子字段包含 <code>fieldId</code>、类型、标题、必填及适用的输入提示或选项。发布指定草稿修订号，成功返回新的 <code>templateVersionId</code>。</li>
+          <li><strong>提交申请</strong> 请求携带 <code>templateId</code>、<code>templateVersionId</code>、<code>requestId</code>、外层字段值及各明细组的行数组。逐组核验至少一条有效记录，逐行复核字段类型、归属及权限。每个组在请求中仅出现一次，同组内行 ID 唯一。通过后一次性保存审批单、版本引用、记录和值，返回 <code>approvalId</code> 和当前状态。重复请求按租户、申请人和 <code>requestId</code> 去重，同一键与同一内容返回原审批单，同一键与不同内容返回冲突。</li>
+          <li><strong>失败响应</strong> 校验错误返回 <code>code</code>、<code>message</code>，并按层级返回 <code>controlId</code>、<code>rowId</code>、<code>fieldId</code> 及对应的配置属性。缺少明细为组级错误，空行为行级错误，必填和格式错误为字段级错误。权限或版本冲突返回整单错误。校验拒绝时整单无新增记录。</li>
+          <li><strong>权限及处理顺序</strong> 登录态确定租户和操作者。模板保存与发布要求模板管理权限，申请提交要求该模板的发起权限，详情按审批单数据权限读取。提交先鉴权，再检查请求是否已处理，随后对新请求校验有效版本和表单数据，并在同一事务内写入审批单与明细。</li>
+        </ul>
+        <pre aria-label="申请数据示例"><code>{
+  "templateId": "t-1", "templateVersionId": "tv-3", "requestId": "req-01",
+  "fieldValues": {"f-purpose": "日常办公"},
+  "details": [{"controlId": "detail-1", "rows": [
+    {"rowId": "row-1", "values": {"f-name": "A4 纸", "f-qty": "2"}}
+  ]}]
+}</code></pre>
+        <h4>子字段值类型</h4>
+        <div class="table-scroll" tabindex="0" aria-label="后端字段值类型"><table>
+          <thead><tr><th scope="col">控件类型</th><th scope="col">提交值与后端校验</th></tr></thead>
+          <tbody>
+            <tr><td class="prd-type">单行文本</td><td>字符串。去除首尾空白后判断空值，拒绝换行。</td></tr>
+            <tr><td class="prd-type">多行文本</td><td>字符串。支持换行，去除首尾空白后判断空值。</td></tr>
+            <tr><td class="prd-type">数字</td><td>十进制字符串。按合法有限数值校验，精度和范围沿用现有数字控件。</td></tr>
+            <tr><td class="prd-type">单选</td><td>一个选项 ID，须属于该模板版本的对应字段。</td></tr>
+            <tr><td class="prd-type">多选</td><td>选项 ID 数组。校验归属和重复项，空数组视为空值。</td></tr>
+            <tr><td class="prd-type">日期</td><td><code>YYYY-MM-DD</code> 格式的有效日历日期。</td></tr>
+            <tr><td class="prd-type">日期时间区间</td><td><code>{start,end}</code>。两端均使用带时区偏移的 ISO 8601 时间，按时间点比较起止顺序。</td></tr>
+            <tr><td class="prd-type">上传附件</td><td>附件 ID 数组。校验上传完成、租户归属和引用权限。原型使用本地选取文件演示。</td></tr>
+            <tr><td class="prd-type">关联审批单</td><td>审批单 ID。校验同租户及申请人可见权限。原型使用示例审批单演示。</td></tr>
+          </tbody>
+        </table></div>
+        <h4>【假设】正式 OA 埋点</h4>
+        <p>记录模板发布结果、填写端类型、明细行新增或删除、提交校验结果。属性使用模板版本、控件类型、行数及错误码。申请内容、附件名和关联审批单内容不进入埋点，原型数据仅在页面内处理。</p>
+      </section>
+
+      <section class="prd-section" aria-labelledby="prd-risks">
+        <h3 id="prd-risks" tabindex="-1">8. 风险、依赖与限制</h3>
+        <ul>
+          <li>正式接入依赖模板版本存储、身份和权限、附件、审批流程及数据存储服务。接口负责人须对照第 7 节核实平台字段类型、数字精度、附件限制和请求体限制。</li>
+          <li>10 个的上限作用于组内子控件。明细行受正式 OA 的请求体及存储限制约束，超限时返回可读错误。若审批流异步启动，须用可重试且按审批单 ID 去重的机制衔接持久化和流程启动。</li>
+          <li>【假设】现有模板继续可读。新增明细只进入新发布版本，已提交的审批单保留原版本引用。模板缺少填写方式时读作列表。</li>
+        </ul>
+      </section>
+
+      <section class="prd-section" aria-labelledby="prd-acceptance">
+        <h3 id="prd-acceptance" tabindex="-1">9. 验收标准</h3>
+        <ul>
+          <li><strong>模板配置</strong> 第 10 个子控件添加成功，第 11 个被拦截，删除一个后可补回。两个明细组独立计数，组内拖入明细控件被拦截。</li>
+          <li><strong>填写和切换</strong> 两条记录在列表与表格、PC 与移动端之间切换后，字段顺序、明细顺序和填写值一致。宽表格可横向滚动。</li>
+          <li><strong>提交校验</strong> 零条、全空行、缺少必填和时间区间错误均被阻止，对应错误可定位。若必填规则允许，仅填写有效数字 0 的一条记录可通过。删除额外空行后可提交有效记录。</li>
+          <li><strong>正式 OA 联调</strong> 空组草稿可保存且发布失败。非法子控件、未知字段、越权引用和失效版本均被拒绝且整单不落库。同一请求重试返回同一审批单，旧审批单按旧版本回显。</li>
+        </ul>
+      </section>
+    </div>
+  </div>
+</dialog>
+
 <script>
   'use strict';
 
@@ -293,7 +459,7 @@
   };
   const linkedOptions = ['OA-001 · 办公用品采购申请', 'OA-002 · 部门领用申请'];
   const state = {
-    items: [], selected: null, selectedField: null, values: new Map(), rows: new Map(), errors: new Map()
+    items: [], selected: null, selectedField: null, values: new Map(), rows: new Map(), errors: new Map(), detailErrors: new Map()
   };
   const canvas = document.querySelector('#canvas');
   const properties = document.querySelector('#properties');
@@ -303,6 +469,9 @@
   const previewFeedback = document.querySelector('#preview-feedback');
   const previewOptions = document.querySelector('.preview-options');
   const narrowPreview = window.matchMedia('(max-width: 760px)');
+  const prd = document.querySelector('#prd-dialog');
+  const prdButton = document.querySelector('#open-prd');
+  const prdBody = document.querySelector('#prd-body');
   const toast = document.querySelector('#toast');
   let nextId = 0;
   let dragType = null;
@@ -552,16 +721,21 @@
     return `<button type="button" class="link danger" data-action="delete-row" data-id="${item.id}" data-row="${rowId}" aria-label="删除第 ${index + 1} 条${escapeHTML(titleOf(item))}">删除</button>`;
   }
 
+  function detailErrorMarkup(id, className) {
+    const message = state.detailErrors.get(id);
+    return message ? `<p class="${className}" data-detail-error="${id}" tabindex="-1">${escapeHTML(message)}</p>` : '';
+  }
+
   function renderPreviewDetail(item) {
     const rows = ensureRows(item);
     let content = '<p class="muted">此明细尚未配置子控件。</p>';
     if (item.fields.length && item.mode === 'table') {
-      content = `<div class="table-scroll" tabindex="0" aria-label="${escapeHTML(titleOf(item))}表格内容"><table><thead><tr><th class="index" scope="col">序号</th>${item.fields.map(field => `<th scope="col">${requiredMark(field)}${escapeHTML(titleOf(field))}</th>`).join('')}<th class="row-action" scope="col">操作</th></tr></thead><tbody>${rows.map((rowId, index) => `<tr><td class="index">${index + 1}</td>${item.fields.map(field => `<td>${renderPreviewField(field, rowId, false)}</td>`).join('')}<td class="row-action">${deleteRowButton(item, rowId, index)}</td></tr>`).join('')}</tbody></table></div>`;
+      content = `<div class="table-scroll" tabindex="0" aria-label="${escapeHTML(titleOf(item))}表格内容"><table><thead><tr><th class="index" scope="col">序号</th>${item.fields.map(field => `<th scope="col">${requiredMark(field)}${escapeHTML(titleOf(field))}</th>`).join('')}<th class="row-action" scope="col">操作</th></tr></thead><tbody>${rows.map((rowId, index) => `<tr data-preview-row="${rowId}"><th class="index" scope="row">${index + 1}${detailErrorMarkup(rowId, 'field-error row-error table-error')}</th>${item.fields.map(field => `<td>${renderPreviewField(field, rowId, false)}</td>`).join('')}<td class="row-action">${deleteRowButton(item, rowId, index)}</td></tr>`).join('')}</tbody></table></div>`;
     } else if (item.fields.length) {
-      content = rows.map((rowId, index) => `<div class="row-card"><div class="row-head"><small>第 ${index + 1} 条</small>${deleteRowButton(item, rowId, index)}</div>${item.fields.map(field => renderPreviewField(field, rowId)).join('')}</div>`).join('');
+      content = rows.map((rowId, index) => `<div class="row-card" data-preview-row="${rowId}"><div class="row-head"><small>第 ${index + 1} 条</small>${deleteRowButton(item, rowId, index)}</div>${detailErrorMarkup(rowId, 'field-error row-error')}${item.fields.map(field => renderPreviewField(field, rowId)).join('')}</div>`).join('');
     }
     if (item.fields.length && !rows.length) content += '<p class="muted">暂无明细，请按需添加。</p>';
-    return `<section class="detail-card preview-detail" data-preview-detail="${item.id}"><div class="detail-head"><h3>${escapeHTML(titleOf(item))}</h3>${modeButtons(item)}</div>${content}<button type="button" class="button" data-action="add-row" data-id="${item.id}" ${item.fields.length ? '' : 'disabled'}>＋ ${escapeHTML(actionOf(item))}</button></section>`;
+    return `<section class="detail-card preview-detail" data-preview-detail="${item.id}"><div class="detail-head"><h3>${escapeHTML(titleOf(item))}</h3>${modeButtons(item)}</div>${detailErrorMarkup(item.id, 'detail-error')}${content}<button type="button" class="button" data-action="add-row" data-id="${item.id}" ${item.fields.length ? '' : 'disabled'}>＋ ${escapeHTML(actionOf(item))}</button></section>`;
   }
 
   function renderPreview() {
@@ -583,6 +757,7 @@
     previewOptions.open = false;
     syncPreviewLayout();
     state.errors.clear();
+    state.detailErrors.clear();
     updateFeedback();
     renderPreview();
     preview.showModal();
@@ -599,9 +774,11 @@
     if (!isDetail(item) || !item.fields.length) return;
     const rows = ensureRows(item);
     const newRowId = rowId ? null : id();
+    state.detailErrors.delete(itemId);
     if (rowId) {
       state.rows.set(itemId, rows.filter(current => current !== rowId));
       for (const field of item.fields) clearValuesFor(field, [rowId]);
+      state.detailErrors.delete(rowId);
     } else rows.push(newRowId);
     renderPreview();
     const input = newRowId && previewBody.querySelector(`[data-key="${fieldKey(item.fields[0], newRowId)}"]`);
@@ -630,7 +807,17 @@
       document.querySelector(`#error-${key}`).hidden = true;
       previewBody.querySelectorAll(`[data-key="${key}"]`).forEach(control => control.removeAttribute('aria-invalid'));
     }
+    const row = input.closest('[data-preview-row]');
+    if (row && hasValue(value) && state.detailErrors.delete(Number(row.dataset.previewRow))) {
+      row.querySelector('[data-detail-error]')?.remove();
+    }
     updateFeedback();
+  }
+
+  function hasValue(value) {
+    if (Array.isArray(value)) return value.length > 0;
+    if (value && typeof value === 'object') return Boolean(value.start || value.end);
+    return String(value ?? '').trim().length > 0;
   }
 
   function validationError(field, value) {
@@ -638,30 +825,42 @@
       if (value?.start && value?.end) return value.start > value.end ? '结束时间须晚于或等于开始时间。' : '';
       return field.required || value?.start || value?.end ? '请选择开始时间和结束时间。' : '';
     }
-    if (field.type === 'multiple' || field.type === 'attachment') return field.required && !value?.length ? '请完成此项。' : '';
-    if (field.required && !String(value ?? '').trim()) return '请完成此项。';
-    return '';
+    return field.required && !hasValue(value) ? '请完成此项。' : '';
   }
 
   function validate(event) {
     event.preventDefault();
     state.errors.clear();
+    state.detailErrors.clear();
     for (const item of state.items) {
-      const fields = isDetail(item) ? item.fields : [item];
-      const rows = isDetail(item) ? ensureRows(item) : [null];
+      const detail = isDetail(item);
+      const fields = detail ? item.fields : [item];
+      const rows = detail ? ensureRows(item) : [null];
+      if (detail && (!fields.length || !rows.length)) {
+        state.detailErrors.set(item.id, fields.length ? '请至少添加一条有效明细。' : '此明细未配置子控件，请返回设计补齐。');
+        continue;
+      }
       for (const rowId of rows) {
+        let filled = false;
+        let invalid = false;
         for (const field of fields) {
           const key = fieldKey(field, rowId);
           const input = previewBody.querySelector(`[data-key="${key}"]`);
-          const error = input?.validity.badInput ? '请输入有效的数字。' : validationError(field, state.values.get(key));
-          if (error) state.errors.set(key, error);
+          const value = state.values.get(key);
+          const error = input?.validity.badInput ? '请输入有效的内容。' : validationError(field, value);
+          filled ||= hasValue(value);
+          if (error) {
+            state.errors.set(key, error);
+            invalid = true;
+          }
         }
+        if (detail && !filled && !invalid) state.detailErrors.set(rowId, '请填写至少一个字段，或删除此条。');
       }
     }
     renderPreview();
-    const count = state.errors.size;
+    const count = state.errors.size + state.detailErrors.size;
     updateFeedback(count ? `请检查 ${count} 个填写项。` : '校验通过，本次为预览。', count > 0);
-    if (count) previewBody.querySelector('[aria-invalid="true"]')?.focus();
+    if (count) previewBody.querySelector('[data-detail-error], [aria-invalid="true"]')?.focus();
   }
 
   document.addEventListener('click', event => {
@@ -733,6 +932,20 @@
     if (['checkbox', 'radio', 'file', 'select-one'].includes(event.target.type)) updatePreviewValue(event.target);
   });
   document.querySelector('#preview-form').addEventListener('submit', validate);
+  prdButton.addEventListener('click', () => {
+    prd.showModal();
+    prdBody.scrollTop = 0;
+  });
+  document.querySelector('#close-prd').addEventListener('click', () => prd.close());
+  prd.addEventListener('close', () => prdButton.focus());
+  prd.querySelector('.prd-nav').addEventListener('click', event => {
+    const link = event.target.closest('a');
+    if (!link) return;
+    event.preventDefault();
+    const heading = document.getElementById(link.hash.slice(1));
+    heading.focus({ preventScroll: true });
+    heading.closest('.prd-section').scrollIntoView({ block: 'start' });
+  });
   narrowPreview.addEventListener('change', () => {
     if (preview.open && previewDevice === 'auto') syncPreviewLayout();
   });
