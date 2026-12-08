@@ -354,7 +354,7 @@
           <thead><tr><th scope="col">功能模块</th><th scope="col">功能点</th><th scope="col">需求描述</th><th scope="col">优先级（P0 / P1 / P2）</th><th scope="col">备注说明</th></tr></thead>
           <tbody>
             <tr><td class="prd-module">模板配置</td><td>添加明细组</td><td>在表单外层点击或拖入「明细/表格」。支持多个组，每组独立计数，禁止组内再添加明细组。</td><td class="prd-priority">P0</td><td>原型支持</td></tr>
-            <tr><td class="prd-module">模板配置</td><td>配置组属性</td><td>标题上限 50 字，动作名称上限 20 字。空白使用默认值「明细/表格」和「添加明细」。填写方式为列表或表格，新建组默认列表。</td><td class="prd-priority">P0</td><td>原型支持</td></tr>
+            <tr><td class="prd-module">模板配置</td><td>配置组属性</td><td>标题上限 50 字，动作名称上限 20 字。默认标题为「明细/表格」，默认动作名称为「添加」，留空时使用对应默认值。新建组默认列表，子控件初始为 0 个。</td><td class="prd-priority">P0</td><td>原型支持</td></tr>
             <tr><td class="prd-module">子控件</td><td>添加和编辑</td><td>每组最多 10 个子控件，同类控件可重复添加。支持编辑标题和必填、上移、下移和删除。文本及数字控件可编辑输入提示，单选和多选可编辑选项。</td><td class="prd-priority">P0</td><td>九种类型见第 7 节</td></tr>
             <tr><td class="prd-module">模板发布</td><td>草稿与校验</td><td>草稿可保存 0–10 个子控件。发布时每组须包含 1–10 个子控件，服务端核验层级、子控件类型、属性和选项，发布成功后生成版本。</td><td class="prd-priority">P0</td><td>正式 OA 接入项</td></tr>
             <tr><td class="prd-module">申请填写</td><td>布局和记录操作</td><td>列表每条记录纵向排列，表格每条记录一行、每个子字段一列。可新增和删除记录。切换模式或预览端保留输入值、记录顺序和稳定标识。</td><td class="prd-priority">P0</td><td>原型支持</td></tr>
@@ -445,6 +445,7 @@
   'use strict';
 
   const LIMIT = 10;
+  const DEFAULT_DETAIL_ACTION = '添加';
   const types = {
     text: { title: '单行文本输入', icon: '✎', hint: '请输入内容' },
     multiline: { title: '多行文本输入', icon: '≡', hint: '请输入内容' },
@@ -485,31 +486,27 @@
     return String(value ?? '').replace(/[&<>"']/g, character => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[character]);
   }
 
-  function makeField(type, overrides = {}) {
-    const field = { id: id(), type, title: types[type].title, hint: types[type].hint, required: false, ...overrides };
+  function makeField(type) {
+    const field = { id: id(), type, title: types[type].title, hint: types[type].hint, required: false };
     if (type === 'single' || type === 'multiple') field.options = ['选项 1', '选项 2'];
     return field;
   }
 
-  function makeDetail(demo = false) {
+  function makeDetail() {
     return {
-      id: id(), type: 'detail', title: demo ? '物品明细' : '明细/表格',
-      action: demo ? '增加物品明细' : '添加明细', mode: 'list',
-      fields: demo ? [
-        makeField('text', { title: '物品名称', hint: '请输入物品名称', required: true }),
-        makeField('number', { title: '数量', hint: '请输入数量' })
-      ] : []
+      id: id(), type: 'detail', title: types.detail.title,
+      action: DEFAULT_DETAIL_ACTION, mode: 'list', fields: []
     };
   }
 
-  const demo = makeDetail(true);
-  state.items.push(makeField('text'), makeField('multiline'), demo);
-  state.selected = demo.id;
+  const initialDetail = makeDetail();
+  state.items.push(makeField('text'), makeField('multiline'), initialDetail);
+  state.selected = initialDetail.id;
 
   function findItem(itemId) { return state.items.find(item => item.id === itemId); }
   function isDetail(item) { return item?.type === 'detail'; }
   function titleOf(item) { return item.title.trim() || types[item.type].title; }
-  function actionOf(item) { return item.action.trim() || '添加明细'; }
+  function actionOf(item) { return item.action.trim() || DEFAULT_DETAIL_ACTION; }
   function requiredMark(field) { return field.required ? '<span class="required" aria-hidden="true">*</span>' : ''; }
 
   function tile(type) {
