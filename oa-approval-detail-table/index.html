@@ -60,9 +60,6 @@
   .tile:hover { background: var(--mint); border-color: var(--green); }
   .tile-feature { background: var(--mint); border-color: #addac8; color: var(--green-dark); font-weight: 700; grid-column: 1 / -1; }
   .tile-icon { flex: 0 0 17px; font-size: 15px; color: var(--green-dark); text-align: center; }
-  .destination { display: flex; align-items: start; flex-direction: column; gap: 7px; margin: 0 0 21px; padding: 10px; border-radius: 9px; background: #f2f7f4; font-size: 12px; color: var(--muted); overflow-wrap: anywhere; }
-  .destination strong { color: #21493b; }
-  .destination .link { padding: 0; }
   .link { background: none; border: 0; padding: 3px; color: var(--green-dark); font-weight: 650; }
   .link:hover { text-decoration: underline; }
   .canvas { min-width: 0; padding: 22px clamp(14px, 3vw, 42px) 32px; background: radial-gradient(circle at 50% 12%, #f9fbfa 0, #edf3f0 76%); }
@@ -81,9 +78,9 @@
   .design-value.multiline { min-height: 44px; }
   .detail-card { padding: 11px; }
   .detail-card.designer { cursor: pointer; }
-  .detail-head, .property-title, .row-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .detail-head, .row-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
   .detail-head h3 { font-size: 14px; overflow-wrap: anywhere; }
-  .detail-head small, .property-title small, .row-head small { color: var(--muted); white-space: nowrap; font-size: 12px; }
+  .detail-head small, .row-head small { color: var(--muted); white-space: nowrap; font-size: 12px; }
   .design-children { margin-top: 8px; display: grid; gap: 4px; }
   .design-child { padding: 8px; border: 1px solid transparent; border-radius: 7px; cursor: pointer; background: #f9fbfa; }
   .design-child:hover { border-color: #9cc7b7; }
@@ -94,8 +91,6 @@
   .drop-root:focus-visible { outline-offset: 2px; }
   .design-add { font-size: 12px; text-align: center; padding-top: 8px; color: var(--green-dark); overflow-wrap: anywhere; }
   .properties { padding: 22px 16px; border-left: 1px solid var(--border); }
-  .property-title { justify-content: flex-start; flex-wrap: wrap; margin-bottom: 16px; }
-  .property-title small { background: var(--mint); color: var(--green-dark); padding: 2px 7px; border-radius: 5px; }
   .section { border-top: 1px solid var(--border); padding-top: 14px; margin-top: 16px; }
   .section h3 { font-size: 13px; margin-bottom: 8px; }
   .prop { display: grid; gap: 6px; margin-bottom: 14px; }
@@ -720,14 +715,11 @@
 
   function renderProperties() {
     const item = findItem(state.selected);
-    let content = '<div class="property-title"><h2>控件属性</h2></div><p class="muted">选中表单中的控件后可编辑。</p>';
+    let content = '';
     if (item) {
       const detail = isDetail(item);
-      const field = detail && state.selectedField ? item.fields.find(child => child.id === state.selectedField) : item;
+      const field = activeField(item);
       const editingDetail = isDetail(field);
-      const destination = detail ? `<div class="destination"><span>添加位置 <strong id="destination-name">${escapeHTML(titleOf(item))}</strong></span><button class="link" type="button" data-action="select-root">切换至表单外层</button></div>` : '';
-      content = destination + `<div class="property-title"><h2>控件属性</h2><small>${types[field.type].title}</small></div>`;
-      if (detail && !editingDetail) content += `<button class="link" type="button" data-action="select-item" data-id="${item.id}">‹ 返回明细属性</button>`;
       if (editingDetail) {
         const children = item.fields.map(child => `<button class="field-selector" type="button" data-action="select-child" data-id="${item.id}" data-field="${child.id}"><span>${requiredMark(child)}${escapeHTML(titleOf(child))}</span><span aria-hidden="true">›</span></button>`).join('');
         content += propInput('标题', 'title', field.title, 50) + propInput('动作名称', 'action', field.action, 20) + `<div class="prop"><span class="mode-label">填写方式</span>${modeButtons(item)}</div>`;
@@ -743,6 +735,8 @@
         content += `<div class="actions"><button class="button" type="button" data-action="move-child" data-offset="-1" ${index === 0 ? 'disabled' : ''}>上移</button><button class="button" type="button" data-action="move-child" data-offset="1" ${index === item.fields.length - 1 ? 'disabled' : ''}>下移</button></div>`;
       }
       content += `<div class="actions"><button class="button danger" type="button" data-action="delete-control">${detail && !editingDetail ? '删除子控件' : '删除控件'}</button></div>`;
+    } else {
+      content = '<p class="muted">选中表单中的控件后可编辑。</p>';
     }
     properties.innerHTML = content;
   }
@@ -1199,12 +1193,9 @@
     const input = event.target;
     const name = input.dataset.prop;
     if (!name || commitSettings.includes(name)) return;
-    const item = findItem(state.selected);
-    const field = activeField(item);
+    const field = activeField();
     field[name] = input.type === 'checkbox' ? input.checked : input.value;
     renderCanvas();
-    const destination = properties.querySelector('#destination-name');
-    if (destination) destination.textContent = titleOf(item);
   });
 
   properties.addEventListener('change', event => {
