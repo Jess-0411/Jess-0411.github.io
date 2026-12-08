@@ -1,0 +1,789 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>明细/表格 · OA 审批表单</title>
+<style>
+  :root {
+    color-scheme: light;
+    font-family: system-ui, "Microsoft YaHei", sans-serif;
+    color: #20332d;
+    background: #eef3f1;
+    --green: #087b5c;
+    --green-dark: #056248;
+    --mint: #e9f7f0;
+    --border: #dbe5e0;
+    --muted: #566a61;
+    --error: #a62f2d;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-size: 14px; line-height: 1.5; }
+  button, input, textarea, select { font: inherit; }
+  button { cursor: pointer; }
+  button:disabled { opacity: .48; cursor: default; }
+  :focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
+  h1, h2, h3, p { margin: 0; }
+  .topbar { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 20px; min-height: 70px; padding: 0 24px; background: #fff; border-bottom: 1px solid var(--border); }
+  .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .brand-icon { display: grid; place-items: center; flex: 0 0 38px; height: 38px; border: 1px solid #c1e8d7; border-radius: 11px; background: var(--mint); color: var(--green); font-size: 20px; }
+  .brand small { display: block; color: var(--muted); font-size: 11px; }
+  h1 { font-size: 17px; overflow-wrap: anywhere; }
+  .steps { display: flex; align-items: stretch; gap: clamp(14px, 2vw, 32px); align-self: stretch; }
+  .steps span { display: grid; place-items: center; white-space: nowrap; color: var(--muted); border-bottom: 2px solid transparent; padding-top: 2px; }
+  .steps [aria-current] { color: var(--green-dark); font-weight: 700; border-color: var(--green); }
+  .preview-entry { justify-self: end; display: flex; align-items: stretch; gap: 1px; white-space: nowrap; }
+  .preview-entry > .button { border-radius: 8px 0 0 8px; }
+  .preview-options { position: relative; }
+  .preview-options summary { display: grid; place-items: center; list-style: none; height: 100%; padding: 0 11px; border: 1px solid var(--green); border-radius: 0 8px 8px 0; background: var(--green); color: #fff; cursor: pointer; }
+  .preview-options summary::-webkit-details-marker { display: none; }
+  .preview-options summary::after { content: ''; width: 6px; height: 6px; margin-top: -3px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); }
+  .preview-options summary:hover, .preview-options[open] summary { background: var(--green-dark); }
+  .preview-options-panel { position: absolute; z-index: 3; top: calc(100% + 6px); right: 0; min-width: 142px; padding: 4px; border: 1px solid var(--border); border-radius: 8px; background: #fff; box-shadow: 0 6px 20px #23382e24; }
+  .preview-options-panel button { display: block; width: 100%; border: 0; padding: 7px 9px; border-radius: 5px; background: none; color: #263832; text-align: left; }
+  .preview-options-panel button:hover { background: var(--mint); }
+  .button { border: 1px solid var(--border); border-radius: 8px; padding: 8px 13px; min-height: 36px; background: #fff; color: #254139; font-weight: 600; }
+  .button:hover:not(:disabled) { border-color: var(--green); color: var(--green-dark); }
+  .primary, .primary:hover:not(:disabled) { border-color: var(--green); background: var(--green); color: #fff; }
+  .primary:hover:not(:disabled) { background: var(--green-dark); }
+  .workspace { display: grid; grid-template-columns: 270px minmax(0, 1fr) 310px; min-height: calc(100vh - 70px); }
+  .panel { min-width: 0; background: #fff; }
+  .catalog { padding: 22px 16px; border-right: 1px solid var(--border); }
+  .panel h2 { font-size: 16px; }
+  .panel-heading { padding: 0 3px; }
+  .catalog h3 { color: var(--muted); font-size: 12px; margin: 20px 3px 8px; }
+  .tile-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .tile { min-width: 0; min-height: 49px; display: flex; align-items: center; gap: 6px; padding: 7px; background: #f8faf9; border: 1px solid var(--border); border-radius: 8px; text-align: left; color: #263832; font-size: 12px; }
+  .tile:hover { background: var(--mint); border-color: var(--green); }
+  .tile-feature { background: var(--mint); border-color: #addac8; color: var(--green-dark); font-weight: 700; grid-column: 1 / -1; }
+  .tile-icon { flex: 0 0 17px; font-size: 15px; color: var(--green-dark); text-align: center; }
+  .destination { display: flex; align-items: start; flex-direction: column; gap: 7px; margin: 0 0 21px; padding: 10px; border-radius: 9px; background: #f2f7f4; font-size: 12px; color: var(--muted); overflow-wrap: anywhere; }
+  .destination strong { color: #21493b; }
+  .destination .link { padding: 0; }
+  .link { background: none; border: 0; padding: 3px; color: var(--green-dark); font-weight: 650; }
+  .link:hover { text-decoration: underline; }
+  .canvas { min-width: 0; padding: 22px clamp(14px, 3vw, 42px) 32px; background: radial-gradient(circle at 50% 12%, #f9fbfa 0, #edf3f0 76%); }
+  .canvas-label { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 20px; }
+  .canvas-label h2 { font-size: 15px; }
+  .canvas-label span { color: var(--muted); font-size: 12px; }
+  .phone { width: min(100%, 414px); margin: 0 auto; padding: 10px; border: 1px solid #dce6e1; border-radius: 27px; background: #fff; box-shadow: 0 14px 36px #25483a19; }
+  .phone-screen { display: grid; gap: 10px; min-height: 490px; align-content: start; padding: 14px 11px; border-radius: 19px; background: #f2f5f3; }
+  .design-card, .detail-card, .drop-root { min-width: 0; background: #fff; border: 1px solid var(--border); border-radius: 11px; }
+  .design-card { padding: 11px; cursor: pointer; }
+  .design-card:hover, .detail-card.designer:hover { border-color: #88b9a8; }
+  .design-card.selected, .detail-card.designer.selected, .design-child.selected { border-color: var(--green); box-shadow: inset 3px 0 0 var(--green); }
+  .field-title { font-weight: 650; font-size: 13px; overflow-wrap: anywhere; }
+  .required { color: var(--error); margin-right: 3px; }
+  .design-value { display: block; margin-top: 6px; min-height: 30px; border-radius: 7px; border: 1px solid #e2e9e5; background: #f5f8f6; color: #576b63; padding: 5px 9px; font-size: 12px; overflow-wrap: anywhere; }
+  .design-value.multiline { min-height: 44px; }
+  .detail-card { padding: 11px; }
+  .detail-card.designer { cursor: pointer; }
+  .detail-head, .property-title, .row-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .detail-head h3 { font-size: 14px; overflow-wrap: anywhere; }
+  .detail-head small, .property-title small, .row-head small { color: var(--muted); white-space: nowrap; font-size: 12px; }
+  .design-children { margin-top: 8px; display: grid; gap: 4px; }
+  .design-child { padding: 8px; border: 1px solid transparent; border-radius: 7px; cursor: pointer; background: #f9fbfa; }
+  .design-child:hover { border-color: #9cc7b7; }
+  .detail-drop, .drop-root { border: 1px dashed #a8c6b9; color: var(--green-dark); padding: 8px; text-align: center; }
+  .detail-drop { margin-top: 8px; border-radius: 7px; background: #f7fbf9; font-size: 12px; }
+  .drop-root { background: #f5f9f7; border-radius: 9px; }
+  .drop-root:hover, .drag-over { background: #dcf4e9 !important; border-color: var(--green) !important; }
+  .drop-root:focus-visible { outline-offset: 2px; }
+  .design-add { font-size: 12px; text-align: center; padding-top: 8px; color: var(--green-dark); overflow-wrap: anywhere; }
+  .properties { padding: 22px 16px; border-left: 1px solid var(--border); }
+  .property-title { justify-content: flex-start; flex-wrap: wrap; margin-bottom: 16px; }
+  .property-title small { background: var(--mint); color: var(--green-dark); padding: 2px 7px; border-radius: 5px; }
+  .section { border-top: 1px solid var(--border); padding-top: 14px; margin-top: 16px; }
+  .section h3 { font-size: 13px; margin-bottom: 8px; }
+  .prop { display: grid; gap: 6px; margin-bottom: 14px; }
+  .prop > span, .mode-label { font-size: 13px; font-weight: 650; }
+  .text-control { padding: 7px 9px; min-width: 0; width: 100%; border: 1px solid #bccdc4; border-radius: 7px; background: #fff; color: #20332d; }
+  .text-control::placeholder { color: #5d7168; }
+  textarea.text-control { min-height: 62px; resize: vertical; }
+  .mode-group { display: inline-flex; border: 1px solid var(--border); padding: 3px; border-radius: 9px; background: #f3f7f4; gap: 3px; }
+  .prop .mode-group { display: flex; }
+  .mode-group button { flex: 1; white-space: nowrap; border: 1px solid transparent; background: transparent; color: var(--muted); font-size: 12px; padding: 4px 9px; border-radius: 6px; }
+  .mode-group button[aria-pressed="true"] { background: #fff; color: var(--green-dark); border-color: #b8d9cb; font-weight: 700; }
+  .muted { color: var(--muted); font-size: 12px; }
+  .rule { display: flex; align-items: center; gap: 8px; margin-bottom: 13px; }
+  input[type="checkbox"], input[type="radio"] { accent-color: var(--green); }
+  .field-list { display: grid; gap: 6px; margin-top: 8px; }
+  .field-selector { display: flex; justify-content: space-between; gap: 8px; padding: 7px 8px; text-align: left; border: 1px solid var(--border); border-radius: 7px; background: #f8faf9; color: #243d33; }
+  .field-selector span:first-child { overflow-wrap: anywhere; }
+  .field-selector:hover { border-color: var(--green); }
+  .actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 12px; }
+  .actions .button { font-size: 12px; padding: 5px 8px; min-height: 31px; }
+  .danger { color: var(--error); }
+  .table-scroll { max-width: 100%; overflow: auto; border: 1px solid var(--border); border-radius: 8px; }
+  table { width: 100%; border-collapse: collapse; }
+  thead { background: #edf6f1; }
+  th, td { border-right: 1px solid var(--border); border-bottom: 1px solid var(--border); padding: 6px 8px; text-align: left; vertical-align: top; }
+  th:last-child, td:last-child { border-right: 0; }
+  tbody tr:last-child td { border-bottom: 0; }
+  th { font-size: 12px; }
+  th:not(.index):not(.row-action), td:not(.index):not(.row-action) { min-width: 124px; max-width: 290px; }
+  .index, .row-action { width: 1%; white-space: nowrap; color: var(--muted); }
+  .table-field { border: 1px solid transparent; border-radius: 5px; background: transparent; color: #244f40; padding: 3px 4px; text-align: left; font-weight: 650; overflow-wrap: anywhere; }
+  .table-field:hover, .table-field.selected { border-color: var(--green); background: #fff; }
+  #preview { position: fixed; max-width: none; max-height: none; padding: 0; overflow: hidden; border: 0; color: #242a2e; background: #fff; }
+  #preview::backdrop { background: #0007; }
+  #preview[data-layout="pc"] { inset: 0 0 0 auto; margin: 0; width: min(100vw, clamp(460px, 35vw, 880px)); height: 100dvh; box-shadow: -10px 0 30px #0002; }
+  #preview[data-layout="mobile"] { inset: 0; margin: auto; width: min(390px, 100vw); height: min(844px, calc(100dvh - 36px)); border-radius: 12px; box-shadow: 0 14px 50px #0004; }
+  .preview-shell { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; height: 100%; }
+  .preview-bar { position: relative; background: #fff; border-bottom: 1px solid #ededed; }
+  .preview-heading { min-height: 52px; display: grid; align-items: center; grid-template-columns: minmax(0, 1fr) 40px; gap: 12px; padding: 0 14px 0 24px; }
+  .preview-bar h2 { font-size: 17px; font-weight: 650; overflow-wrap: anywhere; }
+  .preview-close { display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 6px; background: transparent; color: #646a6e; }
+  .preview-close:hover { background: #f3f4f4; }
+  .preview-close::before { content: '×'; font: 27px/1 system-ui, sans-serif; }
+  .preview-section-label { display: none; }
+  .preview-body { overflow: auto; overscroll-behavior: contain; min-width: 0; padding: 25px 24px 28px; }
+  .preview-fields { display: grid; gap: 32px; min-width: 0; }
+  .preview-field { display: grid; gap: 5px; min-width: 0; }
+  .preview-fields > .preview-field { gap: 8px; }
+  .preview-fields > .preview-field > .field-title { font-size: 14px; font-weight: 500; }
+  .preview-field .text-control { min-height: 34px; border-color: #d6d6d6; border-radius: 4px; }
+  .preview-field .text-control[aria-invalid="true"] { border-color: var(--error); }
+  .preview-field .text-control::placeholder { color: #748087; }
+  .preview-field textarea.text-control { min-height: 76px; }
+  .preview-flow { margin-top: 30px; border-top: 1px dashed #dcdfe0; padding-top: 21px; }
+  .preview-flow h3 { font-size: 16px; font-weight: 650; }
+  .preview-flow p { margin-top: 9px; font-size: 13px; color: #687378; }
+  .preview-footer { padding: 10px 16px; background: #fff; border-top: 1px solid #ededed; }
+  .preview-actions { display: flex; justify-content: center; gap: 8px; }
+  .preview-actions .button { border-radius: 4px; font-weight: 500; }
+  .preview-actions .button:not(.primary) { border-color: #d6d6d6; }
+  .preview-feedback { margin: 0 0 7px; text-align: center; }
+  .preview-feedback:empty { height: 0; margin: 0; overflow: hidden; }
+  .preview-field .range { display: grid; gap: 6px; }
+  .preview-field input[type="file"] { min-width: 0; max-width: 100%; font-size: 12px; }
+  .preview-field select { max-width: 100%; }
+  .range label { display: grid; gap: 3px; font-size: 12px; color: var(--muted); }
+  .range .text-control { padding-right: 3px; }
+  .file-picker { position: relative; justify-self: start; }
+  .file-picker input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+  .file-picker .button { display: inline-block; min-height: 0; padding: 4px 7px; font-size: 12px; cursor: pointer; }
+  .file-picker input:focus-visible + label { outline: 2px solid var(--green); outline-offset: 3px; }
+  .choices { display: flex; gap: 8px; flex-wrap: wrap; }
+  .choices label { display: inline-flex; align-items: center; gap: 2px; overflow-wrap: anywhere; }
+  .choices input { margin-left: 0; }
+  .field-error { color: var(--error); font-size: 12px; }
+  [aria-invalid="true"] { border-color: var(--error); }
+  .preview-detail { border: 0; border-radius: 0; padding: 0; }
+  .preview-detail .detail-head { margin-bottom: 10px; }
+  .preview-detail .row-head { margin-bottom: 8px; }
+  .preview-detail .row-card { border: 1px solid var(--border); padding: 9px; border-radius: 8px; margin-bottom: 8px; }
+  .row-card > .preview-field + .preview-field { margin-top: 8px; }
+  .preview-detail > .button { margin-top: 10px; }
+  .file-list { margin: 0; padding-left: 17px; overflow-wrap: anywhere; }
+  .file-clear { justify-self: start; font-size: 12px; }
+  [data-layout="mobile"] .preview-heading { grid-template-columns: 44px minmax(0, 1fr) 44px; gap: 0; padding: 0 5px; border-bottom: 1px solid #f0f1f1; }
+  [data-layout="mobile"] .preview-heading h2 { grid-area: 1 / 2; text-align: center; }
+  [data-layout="mobile"] .preview-close { grid-area: 1 / 1; width: 44px; height: 44px; color: #263944; }
+  [data-layout="mobile"] .preview-close::before { content: ''; width: 10px; height: 10px; border: solid currentColor; border-width: 0 0 2px 2px; transform: rotate(45deg); }
+  [data-layout="mobile"] .preview-section-label { display: block; width: fit-content; position: relative; margin-left: 15px; padding: 11px 2px 12px; font-weight: 650; }
+  [data-layout="mobile"] .preview-section-label::after { content: ''; position: absolute; bottom: 0; left: 50%; width: 40px; height: 3px; transform: translateX(-50%); border-radius: 3px; background: #20be86; }
+  [data-layout="mobile"] .preview-body { padding: 10px 0 20px; background: #f5f6f6; }
+  [data-layout="mobile"] .preview-fields { gap: 8px; }
+  [data-layout="mobile"] .preview-fields > .preview-field, [data-layout="mobile"] .preview-detail, [data-layout="mobile"] .preview-flow { background: #fff; padding: 13px 14px; }
+  [data-layout="mobile"] .preview-detail .row-card { border-color: #e9ebeb; border-radius: 5px; }
+  [data-layout="mobile"] .preview-field .field-title { font-size: 15px; font-weight: 500; }
+  [data-layout="mobile"] .preview-fields > .preview-field, [data-layout="mobile"] .row-card .preview-field { gap: 4px; }
+  [data-layout="mobile"] .preview-fields > .preview-field .text-control, [data-layout="mobile"] .row-card .text-control { border-color: transparent; padding-inline: 0; font-size: 16px; }
+  [data-layout="mobile"] .preview-fields > .preview-field .text-control[aria-invalid="true"], [data-layout="mobile"] .row-card .text-control[aria-invalid="true"] { border-bottom-color: var(--error); }
+  [data-layout="mobile"] .preview-fields > .preview-field textarea.text-control, [data-layout="mobile"] .row-card textarea.text-control { min-height: 46px; }
+  [data-layout="mobile"] .preview-field .text-control { font-size: 16px; }
+  [data-layout="mobile"] .preview-flow { margin-top: 12px; padding-bottom: 17px; border: 0; }
+  [data-layout="mobile"] .preview-footer { padding: 12px 14px max(12px, env(safe-area-inset-bottom)); }
+  [data-layout="mobile"] .preview-cancel { display: none; }
+  [data-layout="mobile"] .preview-submit { width: 100%; min-height: 46px; font-size: 16px; }
+  .toast { position: fixed; top: 80px; left: 50%; transform: translateX(-50%); z-index: 2; background: #21493b; color: #fff; border-radius: 8px; padding: 8px 14px; max-width: calc(100vw - 24px); box-shadow: 0 4px 16px #173b3033; }
+  @media (min-width: 761px) {
+    .workspace { min-height: 0; height: calc(100dvh - 70px); }
+    .workspace > * { min-height: 0; overflow: auto; }
+    .phone-screen { min-height: min(490px, max(250px, calc(100dvh - 174px))); max-height: max(250px, calc(100dvh - 174px)); overflow: auto; }
+  }
+  @media (max-width: 1000px) {
+    .workspace { grid-template-columns: 205px minmax(0, 1fr) 260px; }
+    .topbar { padding: 0 16px; }
+    .catalog, .properties { padding: 16px 11px; }
+  }
+  @media (max-width: 760px) {
+    .topbar { grid-template-columns: 1fr auto; padding-block: 10px; gap: 8px; }
+    .steps { grid-row: 2; grid-column: 1 / -1; justify-content: space-between; gap: 6px; font-size: 12px; }
+    .steps span { padding-bottom: 5px; }
+    .workspace { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+    .canvas { grid-row: 1; grid-column: 1 / -1; padding-block: 12px 17px; }
+    .canvas-label { margin-bottom: 10px; }
+    .phone-screen { min-height: 0; }
+    .properties { border-left: 0; }
+    .tile-grid { grid-template-columns: 1fr; }
+    #preview[data-layout="mobile"] { width: 100vw; height: 100dvh; border-radius: 0; box-shadow: none; }
+    [data-layout="mobile"] .preview-heading { padding-top: env(safe-area-inset-top); }
+  }
+  @media (max-width: 375px) {
+    .workspace { grid-template-columns: 1fr; }
+    .tile-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .panel { border: 0; border-bottom: 1px solid var(--border); }
+  }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><span class="brand-icon" aria-hidden="true">▤</span><div><small>OA 审批</small><h1 id="template-title">测试审批001</h1></div></div>
+  <nav class="steps" aria-label="审批配置步骤"><span>基础信息</span><span aria-current="step">审批表单</span><span>审批流程</span><span>高级设置</span></nav>
+  <div class="preview-entry">
+    <button class="button primary" type="button" data-action="preview" data-device="auto" aria-haspopup="dialog">预览填写</button>
+    <details class="preview-options">
+      <summary aria-label="选择预览端"></summary>
+      <div class="preview-options-panel">
+        <button type="button" data-action="preview" data-device="pc" aria-haspopup="dialog">PC 端预览</button>
+        <button type="button" data-action="preview" data-device="mobile" aria-haspopup="dialog">移动端预览</button>
+      </div>
+    </details>
+  </div>
+</header>
+
+<main class="workspace">
+  <aside class="panel catalog" aria-labelledby="catalog-title">
+    <div class="panel-heading"><h2 id="catalog-title">控件</h2></div>
+    <h3>基础控件</h3><div class="tile-grid" id="basic-controls"></div>
+    <h3>特殊控件</h3><div class="tile-grid" id="special-controls"></div>
+  </aside>
+  <section class="canvas" aria-labelledby="canvas-title">
+    <div class="canvas-label"><h2 id="canvas-title">表单画布</h2><span>手机视图</span></div>
+    <div class="phone"><div class="phone-screen" id="canvas"></div></div>
+  </section>
+  <aside class="panel properties" id="properties" aria-label="控件属性"></aside>
+</main>
+
+<div class="toast" id="toast" role="status" hidden></div>
+<dialog id="preview" data-layout="pc" aria-labelledby="preview-title">
+  <form class="preview-shell" id="preview-form" novalidate>
+    <header class="preview-bar">
+      <div class="preview-heading"><h2 id="preview-title">发起审批</h2><button type="button" class="preview-close" data-action="close-preview" aria-label="返回设计" autofocus></button></div>
+      <p class="preview-section-label">发起提交</p>
+    </header>
+    <div class="preview-body" id="preview-body">
+      <div class="preview-fields" id="preview-fields"></div>
+      <section class="preview-flow" aria-labelledby="preview-flow-title"><h3 id="preview-flow-title">流程</h3><p>审批流程将在正式发起时显示。</p></section>
+    </div>
+    <footer class="preview-footer">
+      <p class="muted preview-feedback" id="preview-feedback" role="status"></p>
+      <div class="preview-actions"><button class="button preview-cancel" type="button" data-action="close-preview">取消</button><button class="button primary preview-submit" type="submit">发起审批</button></div>
+    </footer>
+  </form>
+</dialog>
+
+<script>
+  'use strict';
+
+  const LIMIT = 10;
+  const types = {
+    text: { title: '单行文本输入', icon: '✎', hint: '请输入内容' },
+    multiline: { title: '多行文本输入', icon: '≡', hint: '请输入内容' },
+    number: { title: '数字输入框', icon: '#', hint: '请输入数字' },
+    single: { title: '单选框', icon: '◉', hint: '请选择一项' },
+    multiple: { title: '多选框', icon: '☑', hint: '请选择选项' },
+    date: { title: '日期', icon: '▦', hint: '请选择日期' },
+    range: { title: '日期时间区间', icon: '↔', hint: '开始时间 — 结束时间' },
+    attachment: { title: '上传附件', icon: '↑', hint: '选择本地文件' },
+    linked: { title: '关联审批单', icon: '∞', hint: '请选择审批单' },
+    detail: { title: '明细/表格', icon: '▤' }
+  };
+  const linkedOptions = ['OA-001 · 办公用品采购申请', 'OA-002 · 部门领用申请'];
+  const state = {
+    items: [], selected: null, selectedField: null, values: new Map(), rows: new Map(), errors: new Map()
+  };
+  const canvas = document.querySelector('#canvas');
+  const properties = document.querySelector('#properties');
+  const preview = document.querySelector('#preview');
+  const previewBody = document.querySelector('#preview-body');
+  const previewFields = document.querySelector('#preview-fields');
+  const previewFeedback = document.querySelector('#preview-feedback');
+  const previewOptions = document.querySelector('.preview-options');
+  const narrowPreview = window.matchMedia('(max-width: 760px)');
+  const toast = document.querySelector('#toast');
+  let nextId = 0;
+  let dragType = null;
+  let toastTimer;
+  let previewDevice = 'auto';
+  let previewOpener;
+
+  function id() { return ++nextId; }
+
+  function escapeHTML(value) {
+    return String(value ?? '').replace(/[&<>"']/g, character => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[character]);
+  }
+
+  function makeField(type, overrides = {}) {
+    const field = { id: id(), type, title: types[type].title, hint: types[type].hint, required: false, ...overrides };
+    if (type === 'single' || type === 'multiple') field.options = ['选项 1', '选项 2'];
+    return field;
+  }
+
+  function makeDetail(demo = false) {
+    return {
+      id: id(), type: 'detail', title: demo ? '物品明细' : '明细/表格',
+      action: demo ? '增加物品明细' : '添加明细', mode: 'list',
+      fields: demo ? [
+        makeField('text', { title: '物品名称', hint: '请输入物品名称', required: true }),
+        makeField('number', { title: '数量', hint: '请输入数量' })
+      ] : []
+    };
+  }
+
+  const demo = makeDetail(true);
+  state.items.push(makeField('text'), makeField('multiline'), demo);
+  state.selected = demo.id;
+
+  function findItem(itemId) { return state.items.find(item => item.id === itemId); }
+  function isDetail(item) { return item?.type === 'detail'; }
+  function titleOf(item) { return item.title.trim() || types[item.type].title; }
+  function actionOf(item) { return item.action.trim() || '添加明细'; }
+  function requiredMark(field) { return field.required ? '<span class="required" aria-hidden="true">*</span>' : ''; }
+
+  function tile(type) {
+    const { title, icon } = types[type];
+    return `<button type="button" class="tile ${type === 'detail' ? 'tile-feature' : ''}" draggable="true" data-action="add-control" data-type="${type}"><span class="tile-icon" aria-hidden="true">${icon}</span><span>${title}</span></button>`;
+  }
+
+  document.querySelector('#basic-controls').innerHTML = Object.keys(types).slice(0, 7).map(tile).join('');
+  document.querySelector('#special-controls').innerHTML = ['attachment', 'linked', 'detail'].map(tile).join('');
+
+  function showToast(message) {
+    clearTimeout(toastTimer);
+    toast.textContent = message;
+    toast.hidden = false;
+    toastTimer = setTimeout(() => { toast.hidden = true; }, 3200);
+  }
+
+  function select(itemId, fieldId = null) {
+    state.selected = itemId;
+    state.selectedField = fieldId;
+    renderDesigner();
+  }
+
+  function addControl(type, destinationId) {
+    if (!Object.hasOwn(types, type)) return;
+    const destination = findItem(destinationId);
+    if (isDetail(destination) && type === 'detail') {
+      showToast('请将明细/表格添加到表单外层。');
+      return;
+    }
+    if (isDetail(destination) && destination.fields.length >= LIMIT) {
+      showToast('此明细已达到 10 个子控件上限。');
+      return;
+    }
+    const control = type === 'detail' ? makeDetail() : makeField(type);
+    if (isDetail(destination)) {
+      destination.fields.push(control);
+      select(destination.id, control.id);
+      return;
+    }
+    state.items.push(control);
+    select(control.id);
+  }
+
+  function designValue(field) {
+    return `<span class="design-value ${field.type === 'multiline' ? 'multiline' : ''}">${escapeHTML(field.hint || types[field.type].hint)}</span>`;
+  }
+
+  function renderDesignDetail(item) {
+    const selected = state.selected === item.id;
+    let fields = '<p class="muted">暂无子控件</p>';
+    if (item.fields.length && item.mode === 'table') {
+      const heads = item.fields.map(field => `<th scope="col"><button type="button" class="table-field ${selected && state.selectedField === field.id ? 'selected' : ''}" data-action="select-child" data-id="${item.id}" data-field="${field.id}">${requiredMark(field)}${escapeHTML(titleOf(field))}</button></th>`).join('');
+      fields = `<div class="table-scroll" tabindex="0" aria-label="明细表格设计"><table><thead><tr><th class="index" scope="col">序号</th>${heads}</tr></thead><tbody><tr><td class="index">1</td>${item.fields.map(field => `<td>${designValue(field)}</td>`).join('')}</tr></tbody></table></div>`;
+    } else if (item.fields.length) {
+      fields = item.fields.map(field => `<div class="design-child ${selected && state.selectedField === field.id ? 'selected' : ''}" role="button" tabindex="0" data-action="select-child" data-id="${item.id}" data-field="${field.id}"><p class="field-title">${requiredMark(field)}${escapeHTML(titleOf(field))}</p>${designValue(field)}</div>`).join('');
+    }
+    const dropText = item.fields.length >= LIMIT ? '已达到 10 个子控件上限' : '将子控件拖到此处';
+    return `<section class="detail-card designer ${selected ? 'selected' : ''}" data-drop="${item.id}" data-action="select-item" data-id="${item.id}"><div class="detail-head"><h3><button type="button" class="table-field" data-action="select-item" data-id="${item.id}">${escapeHTML(titleOf(item))}</button></h3><small>${item.fields.length}/${LIMIT} 个子控件</small></div><div class="design-children">${fields}</div><div class="detail-drop">${dropText}</div><p class="design-add">＋ ${escapeHTML(actionOf(item))}</p></section>`;
+  }
+
+  function renderCanvas() {
+    canvas.innerHTML = state.items.map(item => isDetail(item) ? renderDesignDetail(item) :
+      `<div class="design-card ${state.selected === item.id ? 'selected' : ''}" role="button" tabindex="0" data-action="select-item" data-id="${item.id}"><p class="field-title">${requiredMark(item)}${escapeHTML(titleOf(item))}</p>${designValue(item)}</div>`).join('') +
+      '<button type="button" class="drop-root" data-drop="root" data-action="select-root">添加到表单外层</button>';
+  }
+
+  function modeButtons(item) {
+    return `<div class="mode-group" role="group" aria-label="${escapeHTML(titleOf(item))}的填写方式">${[['list', '列表'], ['table', '表格']].map(([mode, label]) =>
+      `<button type="button" data-action="set-mode" data-id="${item.id}" data-mode="${mode}" aria-pressed="${item.mode === mode}">${label}</button>`).join('')}</div>`;
+  }
+
+  function propInput(label, name, value, maxlength) {
+    return `<label class="prop"><span>${label}</span><input class="text-control" data-prop="${name}" value="${escapeHTML(value)}" maxlength="${maxlength}"></label>`;
+  }
+
+  function renderProperties() {
+    const item = findItem(state.selected);
+    let content = '<div class="property-title"><h2>控件属性</h2></div><p class="muted">选中表单中的控件后可编辑。</p>';
+    if (item) {
+      const detail = isDetail(item);
+      const field = detail && state.selectedField ? item.fields.find(child => child.id === state.selectedField) : item;
+      const editingDetail = isDetail(field);
+      const destination = detail ? `<div class="destination"><span>添加位置 <strong id="destination-name">${escapeHTML(titleOf(item))}</strong></span><button class="link" type="button" data-action="select-root">切换至表单外层</button></div>` : '';
+      content = destination + `<div class="property-title"><h2>控件属性</h2><small>${types[field.type].title}</small></div>`;
+      if (detail && !editingDetail) content += `<button class="link" type="button" data-action="select-item" data-id="${item.id}">‹ 返回明细属性</button>`;
+      content += propInput('标题', 'title', field.title, 50);
+      if (editingDetail) {
+        const children = item.fields.map(child => `<button class="field-selector" type="button" data-action="select-child" data-id="${item.id}" data-field="${child.id}"><span>${requiredMark(child)}${escapeHTML(titleOf(child))}</span><span aria-hidden="true">›</span></button>`).join('');
+        content += propInput('动作名称', 'action', field.action, 20) + `<div class="prop"><span class="mode-label">填写方式</span>${modeButtons(item)}</div>`;
+        content += `<div class="section"><h3>子控件 <span class="muted">${item.fields.length}/${LIMIT}</span></h3><p class="muted">点击左侧普通控件添加，也可拖入明细。</p><div class="field-list">${children}</div></div>`;
+      } else {
+        if (['text', 'multiline', 'number'].includes(field.type)) content += propInput('输入提示', 'hint', field.hint, 50);
+        if (field.options) content += `<label class="prop"><span>选项（每行一个）</span><textarea class="text-control" data-prop="options">${escapeHTML(field.options.join('\n'))}</textarea></label>`;
+        content += `<label class="rule"><input type="checkbox" data-prop="required" ${field.required ? 'checked' : ''}>必填</label>`;
+      }
+      if (detail && !editingDetail) {
+        const index = item.fields.indexOf(field);
+        content += `<div class="actions"><button class="button" type="button" data-action="move-child" data-offset="-1" ${index === 0 ? 'disabled' : ''}>上移</button><button class="button" type="button" data-action="move-child" data-offset="1" ${index === item.fields.length - 1 ? 'disabled' : ''}>下移</button></div>`;
+      }
+      content += `<div class="actions"><button class="button danger" type="button" data-action="delete-control">${detail && !editingDetail ? '删除子控件' : '删除控件'}</button></div>`;
+    }
+    properties.innerHTML = content;
+  }
+
+  function renderDesigner() { renderCanvas(); renderProperties(); }
+
+  function fieldKey(field, rowId) { return `v-${rowId || 0}-${field.id}`; }
+
+  function ensureRows(detail) {
+    if (!state.rows.has(detail.id)) state.rows.set(detail.id, [id()]);
+    return state.rows.get(detail.id);
+  }
+
+  function clearValuesFor(field, rowIds) {
+    for (const rowId of rowIds) {
+      const key = fieldKey(field, rowId);
+      state.values.delete(key);
+      state.errors.delete(key);
+    }
+  }
+
+  function deleteControl() {
+    const item = findItem(state.selected);
+    if (!item) return;
+    if (isDetail(item) && state.selectedField) {
+      const field = item.fields.find(child => child.id === state.selectedField);
+      clearValuesFor(field, state.rows.get(item.id) || []);
+      item.fields = item.fields.filter(child => child !== field);
+      select(item.id);
+      return;
+    }
+    if (isDetail(item)) {
+      for (const field of item.fields) clearValuesFor(field, state.rows.get(item.id) || []);
+      state.rows.delete(item.id);
+    } else clearValuesFor(item, [null]);
+    state.items = state.items.filter(control => control !== item);
+    select(null);
+  }
+
+  function moveChild(offset) {
+    const item = findItem(state.selected);
+    if (!isDetail(item)) return;
+    const index = item.fields.findIndex(field => field.id === state.selectedField);
+    const target = index + offset;
+    if (index < 0 || target < 0 || target >= item.fields.length) return;
+    [item.fields[index], item.fields[target]] = [item.fields[target], item.fields[index]];
+    renderDesigner();
+    properties.querySelector(`[data-offset="${offset}"]:not(:disabled)`)?.focus();
+  }
+
+  function setMode(itemId, mode, inPreview) {
+    const item = findItem(itemId);
+    if (!isDetail(item) || !['list', 'table'].includes(mode) || item.mode === mode) return;
+    item.mode = mode;
+    const selector = `[data-action="set-mode"][data-id="${itemId}"][data-mode="${mode}"]`;
+    if (inPreview) {
+      renderPreview();
+      previewBody.querySelector(selector)?.focus();
+    } else {
+      renderDesigner();
+      properties.querySelector(selector)?.focus();
+    }
+  }
+
+  function renderInput(field, key, error) {
+    const val = state.values.get(key);
+    const label = escapeHTML(titleOf(field));
+    const attributes = `data-key="${key}" aria-label="${label}" aria-describedby="error-${key}"${error ? ' aria-invalid="true"' : ''}${field.required && !field.options ? ' aria-required="true"' : ''}`;
+    const hint = escapeHTML(field.hint || types[field.type].hint);
+    switch (field.type) {
+      case 'text':
+      case 'number':
+      case 'date':
+        return `<input class="text-control" ${attributes} type="${field.type}" value="${escapeHTML(val)}" placeholder="${hint}" ${field.type === 'number' ? 'step="any"' : ''}>`;
+      case 'multiline':
+        return `<textarea class="text-control" ${attributes} placeholder="${hint}">${escapeHTML(val)}</textarea>`;
+      case 'range':
+        return `<div class="range">${[['start', '开始时间'], ['end', '结束时间']].map(([side, caption]) => `<label>${caption}<input class="text-control" type="datetime-local" data-key="${key}" data-part="${side}" aria-label="${label} ${caption}" aria-describedby="error-${key}" ${error ? 'aria-invalid="true"' : ''} value="${escapeHTML(val?.[side])}"></label>`).join('')}</div>`;
+      case 'single':
+      case 'multiple': {
+        const choiceType = field.type === 'single' ? 'radio' : 'checkbox';
+        const choices = field.options.map(option => {
+          const checked = choiceType === 'radio' ? val === option : val?.includes(option);
+          return `<label><input type="${choiceType}" name="${key}" data-key="${key}" value="${escapeHTML(option)}" aria-describedby="error-${key}" ${error ? 'aria-invalid="true"' : ''} ${checked ? 'checked' : ''}>${escapeHTML(option)}</label>`;
+        }).join('');
+        return `<div class="choices" role="${choiceType === 'radio' ? 'radiogroup' : 'group'}" aria-label="${label}">${choices}</div>`;
+      }
+      case 'attachment':
+        return `<div class="file-picker"><input type="file" id="file-${key}" multiple ${attributes}><label class="button" for="file-${key}">选择文件</label></div><div data-attachments="${key}">${fileListing(key)}</div>`;
+      case 'linked':
+        return `<select class="text-control" ${attributes}><option value="">${hint}</option>${linkedOptions.map(option => `<option ${val === option ? 'selected' : ''}>${escapeHTML(option)}</option>`).join('')}</select>`;
+    }
+  }
+
+  function fileListing(key) {
+    const files = state.values.get(key) || [];
+    if (!files.length) return '';
+    return `<ul class="file-list">${files.map(file => `<li>${escapeHTML(file.name)}</li>`).join('')}</ul><button type="button" class="link file-clear" data-action="clear-files" data-key="${key}">清除附件</button>`;
+  }
+
+  function renderPreviewField(field, rowId = null, showTitle = true) {
+    const key = fieldKey(field, rowId);
+    const error = state.errors.get(key);
+    return `<div class="preview-field" data-preview-field="${key}">${showTitle ? `<p class="field-title">${requiredMark(field)}${escapeHTML(titleOf(field))}</p>` : ''}${renderInput(field, key, error)}<span id="error-${key}" class="field-error" ${error ? '' : 'hidden'}>${escapeHTML(error)}</span></div>`;
+  }
+
+  function deleteRowButton(item, rowId, index) {
+    return `<button type="button" class="link danger" data-action="delete-row" data-id="${item.id}" data-row="${rowId}" aria-label="删除第 ${index + 1} 条${escapeHTML(titleOf(item))}">删除</button>`;
+  }
+
+  function renderPreviewDetail(item) {
+    const rows = ensureRows(item);
+    let content = '<p class="muted">此明细尚未配置子控件。</p>';
+    if (item.fields.length && item.mode === 'table') {
+      content = `<div class="table-scroll" tabindex="0" aria-label="${escapeHTML(titleOf(item))}表格内容"><table><thead><tr><th class="index" scope="col">序号</th>${item.fields.map(field => `<th scope="col">${requiredMark(field)}${escapeHTML(titleOf(field))}</th>`).join('')}<th class="row-action" scope="col">操作</th></tr></thead><tbody>${rows.map((rowId, index) => `<tr><td class="index">${index + 1}</td>${item.fields.map(field => `<td>${renderPreviewField(field, rowId, false)}</td>`).join('')}<td class="row-action">${deleteRowButton(item, rowId, index)}</td></tr>`).join('')}</tbody></table></div>`;
+    } else if (item.fields.length) {
+      content = rows.map((rowId, index) => `<div class="row-card"><div class="row-head"><small>第 ${index + 1} 条</small>${deleteRowButton(item, rowId, index)}</div>${item.fields.map(field => renderPreviewField(field, rowId)).join('')}</div>`).join('');
+    }
+    if (item.fields.length && !rows.length) content += '<p class="muted">暂无明细，请按需添加。</p>';
+    return `<section class="detail-card preview-detail" data-preview-detail="${item.id}"><div class="detail-head"><h3>${escapeHTML(titleOf(item))}</h3>${modeButtons(item)}</div>${content}<button type="button" class="button" data-action="add-row" data-id="${item.id}" ${item.fields.length ? '' : 'disabled'}>＋ ${escapeHTML(actionOf(item))}</button></section>`;
+  }
+
+  function renderPreview() {
+    const position = previewBody.scrollTop;
+    previewFields.innerHTML = state.items.map(item => isDetail(item) ? renderPreviewDetail(item) : renderPreviewField(item)).join('');
+    previewBody.scrollTop = position;
+  }
+
+  function syncPreviewLayout() {
+    const mobile = previewDevice === 'mobile' || (previewDevice === 'auto' && narrowPreview.matches);
+    preview.dataset.layout = mobile ? 'mobile' : 'pc';
+    document.querySelector('#preview-title').textContent = mobile ? document.querySelector('#template-title').textContent : '发起审批';
+    preview.querySelector('.preview-submit').textContent = mobile ? '提交' : '发起审批';
+  }
+
+  function openPreview(opener) {
+    previewDevice = opener.dataset.device;
+    previewOpener = previewDevice === 'auto' ? opener : previewOptions.querySelector('summary');
+    previewOptions.open = false;
+    syncPreviewLayout();
+    state.errors.clear();
+    updateFeedback();
+    renderPreview();
+    preview.showModal();
+    previewBody.scrollTop = 0;
+  }
+
+  function updateFeedback(message = '', invalid = false) {
+    previewFeedback.textContent = message;
+    previewFeedback.classList.toggle('danger', invalid);
+  }
+
+  function updateRow(itemId, rowId) {
+    const item = findItem(itemId);
+    if (!isDetail(item) || !item.fields.length) return;
+    const rows = ensureRows(item);
+    const newRowId = rowId ? null : id();
+    if (rowId) {
+      state.rows.set(itemId, rows.filter(current => current !== rowId));
+      for (const field of item.fields) clearValuesFor(field, [rowId]);
+    } else rows.push(newRowId);
+    renderPreview();
+    const input = newRowId && previewBody.querySelector(`[data-key="${fieldKey(item.fields[0], newRowId)}"]`);
+    (input || previewBody.querySelector(`[data-action="add-row"][data-id="${itemId}"]`))?.focus();
+    updateFeedback();
+  }
+
+  function updatePreviewValue(input) {
+    const key = input.dataset.key;
+    if (!key) return;
+    let value = input.value;
+    if (input.dataset.part) {
+      value = { ...state.values.get(key), [input.dataset.part]: value };
+    } else if (input.type === 'checkbox') {
+      const values = new Set(state.values.get(key) || []);
+      if (input.checked) values.add(value);
+      else values.delete(value);
+      value = [...values];
+    } else if (input.type === 'file') {
+      value = Array.from(input.files);
+    }
+    state.values.set(key, value);
+    const attachments = previewBody.querySelector(`[data-attachments="${key}"]`);
+    if (attachments) attachments.innerHTML = fileListing(key);
+    if (state.errors.delete(key)) {
+      document.querySelector(`#error-${key}`).hidden = true;
+      previewBody.querySelectorAll(`[data-key="${key}"]`).forEach(control => control.removeAttribute('aria-invalid'));
+    }
+    updateFeedback();
+  }
+
+  function validationError(field, value) {
+    if (field.type === 'range') {
+      if (value?.start && value?.end) return value.start > value.end ? '结束时间须晚于或等于开始时间。' : '';
+      return field.required || value?.start || value?.end ? '请选择开始时间和结束时间。' : '';
+    }
+    if (field.type === 'multiple' || field.type === 'attachment') return field.required && !value?.length ? '请完成此项。' : '';
+    if (field.required && !String(value ?? '').trim()) return '请完成此项。';
+    return '';
+  }
+
+  function validate(event) {
+    event.preventDefault();
+    state.errors.clear();
+    for (const item of state.items) {
+      const fields = isDetail(item) ? item.fields : [item];
+      const rows = isDetail(item) ? ensureRows(item) : [null];
+      for (const rowId of rows) {
+        for (const field of fields) {
+          const key = fieldKey(field, rowId);
+          const input = previewBody.querySelector(`[data-key="${key}"]`);
+          const error = input?.validity.badInput ? '请输入有效的数字。' : validationError(field, state.values.get(key));
+          if (error) state.errors.set(key, error);
+        }
+      }
+    }
+    renderPreview();
+    const count = state.errors.size;
+    updateFeedback(count ? `请检查 ${count} 个填写项。` : '校验通过，本次为预览。', count > 0);
+    if (count) previewBody.querySelector('[aria-invalid="true"]')?.focus();
+  }
+
+  document.addEventListener('click', event => {
+    if (previewOptions.open && !previewOptions.contains(event.target)) previewOptions.open = false;
+    const target = event.target.closest('[data-action]');
+    if (!target) return;
+    const { action, type, mode, offset, key, row, field } = target.dataset;
+    const itemId = Number(target.dataset.id);
+    switch (action) {
+      case 'add-control': addControl(type, type === 'detail' ? null : state.selected); break;
+      case 'select-root': select(null); break;
+      case 'select-item': select(itemId); break;
+      case 'select-child': select(itemId, Number(field)); break;
+      case 'set-mode': setMode(itemId, mode, preview.open); break;
+      case 'delete-control': deleteControl(); break;
+      case 'move-child': moveChild(Number(offset)); break;
+      case 'preview': openPreview(target); break;
+      case 'close-preview': preview.close(); break;
+      case 'add-row': updateRow(itemId, null); break;
+      case 'delete-row': updateRow(itemId, Number(row)); break;
+      case 'clear-files': {
+        const input = previewBody.querySelector(`input[data-key="${key}"]`);
+        input.value = '';
+        updatePreviewValue(input);
+        input.focus();
+        break;
+      }
+    }
+  });
+
+  canvas.addEventListener('keydown', event => {
+    if (!event.target.matches('[role="button"]') || !['Enter', ' '].includes(event.key)) return;
+    event.preventDefault();
+    event.target.click();
+  });
+
+  properties.addEventListener('input', event => {
+    const name = event.target.dataset.prop;
+    if (!name) return;
+    const item = findItem(state.selected);
+    const field = state.selectedField ? item.fields.find(child => child.id === state.selectedField) : item;
+    if (name === 'options') {
+      const options = [...new Set(event.target.value.split('\n').map(option => option.trim()).filter(Boolean))];
+      if (!options.length) return;
+      field.options = options;
+      for (const rowId of isDetail(item) ? state.rows.get(item.id) || [] : [null]) {
+        const key = fieldKey(field, rowId);
+        const current = state.values.get(key);
+        if (Array.isArray(current)) state.values.set(key, current.filter(option => options.includes(option)));
+        else if (!options.includes(current)) state.values.delete(key);
+      }
+    } else field[name] = name === 'required' ? event.target.checked : event.target.value;
+    renderCanvas();
+    const destination = properties.querySelector('#destination-name');
+    if (destination) destination.textContent = titleOf(item);
+  });
+
+  properties.addEventListener('change', event => {
+    if (event.target.dataset.prop !== 'options') return;
+    const item = findItem(state.selected);
+    const field = state.selectedField ? item.fields.find(child => child.id === state.selectedField) : item;
+    event.target.value = field.options.join('\n');
+  });
+
+  previewBody.addEventListener('input', event => {
+    if (!['checkbox', 'radio', 'file', 'select-one'].includes(event.target.type)) updatePreviewValue(event.target);
+  });
+  previewBody.addEventListener('change', event => {
+    if (['checkbox', 'radio', 'file', 'select-one'].includes(event.target.type)) updatePreviewValue(event.target);
+  });
+  document.querySelector('#preview-form').addEventListener('submit', validate);
+  narrowPreview.addEventListener('change', () => {
+    if (preview.open && previewDevice === 'auto') syncPreviewLayout();
+  });
+  previewOptions.addEventListener('keydown', event => {
+    if (event.key !== 'Escape' || !previewOptions.open) return;
+    event.preventDefault();
+    previewOptions.open = false;
+    previewOptions.querySelector('summary').focus();
+  });
+  preview.addEventListener('close', () => {
+    renderDesigner();
+    previewOpener?.focus();
+  });
+
+  document.querySelector('.catalog').addEventListener('dragstart', event => {
+    const control = event.target.closest('[data-type]');
+    if (!control) return;
+    dragType = control.dataset.type;
+    event.dataTransfer.setData('text/plain', dragType);
+    event.dataTransfer.effectAllowed = 'copy';
+  });
+  document.addEventListener('dragend', () => {
+    dragType = null;
+    canvas.querySelector('.drag-over')?.classList.remove('drag-over');
+  });
+  canvas.addEventListener('dragover', event => {
+    if (!dragType) return;
+    const target = event.target.closest('[data-drop]');
+    if (!target) return;
+    event.preventDefault();
+    event.dataTransfer.dropEffect = 'copy';
+    const previous = canvas.querySelector('.drag-over');
+    if (previous !== target) {
+      previous?.classList.remove('drag-over');
+      target.classList.add('drag-over');
+    }
+  });
+  canvas.addEventListener('dragleave', event => {
+    const target = event.target.closest('[data-drop]');
+    if (target && !target.contains(event.relatedTarget)) target.classList.remove('drag-over');
+  });
+  canvas.addEventListener('drop', event => {
+    const target = event.target.closest('[data-drop]');
+    if (!dragType || !target) return;
+    event.preventDefault();
+    target.classList.remove('drag-over');
+    addControl(dragType, target.dataset.drop === 'root' ? null : Number(target.dataset.drop));
+    dragType = null;
+  });
+
+  renderDesigner();
+</script>
+</body>
+</html>
