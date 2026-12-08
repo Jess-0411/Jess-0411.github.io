@@ -82,8 +82,14 @@
   .detail-head h3 { font-size: 14px; overflow-wrap: anywhere; }
   .detail-head small, .row-head small { color: var(--muted); white-space: nowrap; font-size: 12px; }
   .design-children { margin-top: 8px; display: grid; gap: 4px; }
-  .design-child { padding: 8px; border: 1px solid transparent; border-radius: 7px; cursor: pointer; background: #f9fbfa; }
+  .design-child { position: relative; display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: 5px; align-items: start; padding: 6px; border: 1px solid transparent; border-radius: 7px; background: #f9fbfa; }
   .design-child:hover { border-color: #9cc7b7; }
+  .design-child-select { display: block; width: 100%; padding: 2px; border: 0; border-radius: 4px; text-align: left; background: transparent; color: inherit; }
+  .design-child-select .field-title { display: block; }
+  .design-child[data-insert]::after { content: ''; position: absolute; left: 0; right: 0; height: 3px; border-radius: 3px; background: var(--green); pointer-events: none; }
+  .design-child[data-insert="before"]::after { top: 0; }
+  .design-child[data-insert="after"]::after { bottom: 0; }
+  .sort-hint { padding: 2px 0 4px; }
   .detail-drop, .drop-root { border: 1px dashed #a8c6b9; color: var(--green-dark); padding: 8px; text-align: center; }
   .detail-drop { margin-top: 8px; border-radius: 7px; background: #f7fbf9; font-size: 12px; }
   .drop-root { background: #f5f9f7; border-radius: 9px; }
@@ -116,6 +122,7 @@
   .reorder-handle { border: 0; border-radius: 4px; padding: 2px 4px; background: transparent; color: #47635a; cursor: grab; }
   .reorder-handle:hover { background: #dbeee5; }
   .reorder-handle:active { cursor: grabbing; }
+  .design-children .reorder-handle { min-width: 26px; min-height: 28px; touch-action: none; }
   .column-head { position: relative; }
   .column-head-inner { display: flex; align-items: center; gap: 4px; }
   .column-head[data-insert="before"] { box-shadow: inset 3px 0 var(--green); }
@@ -389,7 +396,7 @@
           <tbody>
             <tr><td class="prd-module">模板配置</td><td>添加明细组</td><td>在表单外层点击或拖入「明细/表格」。支持多个组，每组独立计数，禁止组内再添加明细组。</td><td class="prd-priority">P0</td><td>原型支持</td></tr>
             <tr><td class="prd-module">模板配置</td><td>配置组属性</td><td>标题上限 50 字，动作名称上限 20 字。默认标题为「明细/表格」，默认动作名称为「添加」，留空时使用对应默认值。新建组默认列表，子控件初始为 0 个。</td><td class="prd-priority">P0</td><td>原型支持</td></tr>
-            <tr><td class="prd-module">子控件</td><td>添加和排序</td><td>每组最多 10 个子控件，同类控件可重复添加。在设计区表格模式可拖动列头手柄，同组内移动，插入位置以目标列左侧或右侧标记。也可在属性面板上移、下移或删除。排序保留字段 ID 和已填值。</td><td class="prd-priority">P0</td><td>十种类型见第 7 节</td></tr>
+            <tr><td class="prd-module">子控件</td><td>添加和排序</td><td>每组最多 10 个子控件，同类控件可重复添加。设计区列表模式上下拖动字段手柄，表格模式左右拖动列头手柄。排序限同组，拖动时显示插入位置。也可在属性面板上移、下移或删除。排序保留字段 ID 和已填值。</td><td class="prd-priority">P0</td><td>十种类型见第 7 节</td></tr>
             <tr><td class="prd-module">字段配置</td><td>八类属性面板</td><td>单行、多行、数字、单选、多选、日期、部门和日期时间区间共用内外层配置规则。文本可配置最大长度，数字可配置小数位，日期可配置精度，日期时间区间另可配置起止提示、月份范围和时长。部门名称固定且必填，使用部门 ID 单选。</td><td class="prd-priority">P0</td><td>原型支持，部门使用示例数据</td></tr>
             <tr><td class="prd-module">字段配置</td><td>选项与附加属性</td><td>单选、多选可新增、编辑、删除、拖动选项，至少保留一个名称非空且不重复的选项。选项默认收起，可配置展开。八类面板默认开启可打印。外层数字、单选和日期时间区间开启必填后，可在正式 OA 进入流程条件候选。</td><td class="prd-priority">P0</td><td>打印和流程条件在原型中提供配置或提示</td></tr>
             <tr><td class="prd-module">模板发布</td><td>草稿与校验</td><td>草稿可保存 0–10 个子控件。发布时每组须包含 1–10 个子控件，服务端核验层级、子控件类型、属性和选项，发布成功后生成版本。</td><td class="prd-priority">P0</td><td>正式 OA 接入项</td></tr>
@@ -403,7 +410,7 @@
       <section class="prd-section" aria-labelledby="prd-flow">
         <h3 id="prd-flow" tabindex="-1">5. 核心流程与交互说明</h3>
         <ol>
-          <li><strong>配置模板</strong> 添加并选中明细组后，左侧点击常规控件或拖入组内即可添加。达到 10 个时提示上限，删除一个后可继续添加。表格模式下，拖动列头手柄到同组目标列的左侧或右侧。选项设置支持在同一字段内拖动。选项改名或移动保留已选值，删除后清除该选项的已选值。组内字段均配完后，进入正式 OA 发布校验。</li>
+          <li><strong>配置模板</strong> 添加并选中明细组后，左侧点击常规控件或拖入组内即可添加。达到 10 个时提示上限，删除一个后可继续添加。列表模式拖到同组目标字段的上方或下方，表格模式拖到目标列的左侧或右侧。触屏使用拖动手柄。选项改名或移动保留已选值，删除后清除该选项的已选值。组内字段均配完后，进入正式 OA 发布校验。</li>
           <li><strong>填写申请</strong> 有子控件的明细组默认展示一条空记录。新增时按当前字段顺序创建空记录，删除时仅移除该条及其值，并重排显示序号。PC 使用右侧抽屉，移动端使用全屏表单。表格列溢出时在组内横向滚动。</li>
           <li><strong>提交申请</strong> 点击「发起审批」或「提交」后，先校验组、行和字段。校验失败时保留输入并定位首个错误。原型成功时显示预览校验通过。正式 OA 通过前后端校验后创建审批单并进入审批流程。</li>
         </ol>
@@ -473,7 +480,7 @@
         <h3 id="prd-acceptance" tabindex="-1">9. 验收标准</h3>
         <ul>
           <li><strong>模板配置</strong> 第 10 个子控件添加成功，第 11 个被拦截，删除一个后可补回。两个明细组独立计数，组内拖入明细控件被拦截。</li>
-          <li><strong>排序与属性</strong> 将列移到同组目标列前后，列表与表格顺序一致。拖到其他组不发生移动。单选、多选选项改名或排序后已选值保持，删除后清除。核对八种面板在外层和明细组内的设置项。</li>
+          <li><strong>排序与属性</strong> 在列表上下拖动字段或在表格左右拖动列，切换后顺序一致。拖到其他组不发生移动。单选、多选选项改名或排序后已选值保持，删除后清除。核对八种面板在外层和明细组内的设置项。</li>
           <li><strong>填写和切换</strong> 两条记录在列表与表格、PC 与移动端之间切换后，字段顺序、明细顺序和填写值一致。宽表格可横向滚动。</li>
           <li><strong>提交校验</strong> 零条、全空行、缺少必填和时间区间错误均被阻止，对应错误可定位。若必填规则允许，仅填写有效数字 0 的一条记录可通过。删除额外空行后可提交有效记录。</li>
           <li><strong>字段验证</strong> 文本超长、数字超出小数位、空部门和越界日期均被阻止。修改为合法值后可通过。区间两端日期合法时，展示时长与配置精度一致。</li>
@@ -636,14 +643,19 @@
         const label = escapeHTML(titleOf(field));
         const selection = `data-action="select-child" data-id="${item.id}" data-field="${field.id}"`;
         const handle = `<button type="button" class="reorder-handle" draggable="true" data-sort-handle="column" ${selection} aria-label="移动 ${label} 列" title="拖动列，或用左右方向键移动">⠿</button>`;
-        return `<th scope="col" class="column-head" data-sort-target="column" data-sort-owner="${item.id}" data-sort-id="${field.id}"><div class="column-head-inner">${handle}<button type="button" class="table-field ${selected && state.selectedField === field.id ? 'selected' : ''}" ${selection}>${requiredMark(field)}${label}</button></div></th>`;
+        return `<th scope="col" class="column-head" draggable="true" data-sort-target="column" data-sort-owner="${item.id}" data-sort-id="${field.id}"><div class="column-head-inner">${handle}<button type="button" class="table-field ${selected && state.selectedField === field.id ? 'selected' : ''}" ${selection}>${requiredMark(field)}${label}</button></div></th>`;
       }).join('');
       fields = `<div class="table-scroll" data-design-table="${item.id}" tabindex="0" aria-label="明细表格设计"><table><thead><tr><th class="index" scope="col">序号</th>${heads}</tr></thead><tbody><tr><td class="index">1</td>${item.fields.map(field => `<td>${designValue(field)}</td>`).join('')}</tr></tbody></table></div>`;
     } else if (item.fields.length) {
-      fields = item.fields.map(field => `<div class="design-child ${selected && state.selectedField === field.id ? 'selected' : ''}" role="button" tabindex="0" aria-label="${escapeHTML(titleOf(field))}" data-action="select-child" data-id="${item.id}" data-field="${field.id}"><p class="field-title">${requiredMark(field)}${escapeHTML(titleOf(field))}</p>${designValue(field)}</div>`).join('');
+      fields = item.fields.map(field => {
+        const label = escapeHTML(titleOf(field));
+        const selection = `data-action="select-child" data-id="${item.id}" data-field="${field.id}"`;
+        return `<div class="design-child ${selected && state.selectedField === field.id ? 'selected' : ''}" draggable="true" data-sort-target="list" data-sort-owner="${item.id}" data-sort-id="${field.id}" ${selection}><button type="button" class="reorder-handle" draggable="true" data-sort-handle="list" ${selection} aria-label="移动 ${label} 字段" title="拖动字段，或用上下方向键移动">⠿</button><button type="button" class="design-child-select" aria-label="${label}" ${selection}><span class="field-title">${requiredMark(field)}${label}</span>${designValue(field)}</button></div>`;
+      }).join('');
     }
+    const sortHint = item.fields.length > 1 ? `<p class="muted sort-hint">拖动 ⠿ ${item.mode === 'table' ? '左右调整列顺序' : '上下调整字段顺序'}</p>` : '';
     const dropText = item.fields.length >= LIMIT ? '已达到 10 个子控件上限' : '将子控件拖到此处';
-    return `<section class="detail-card designer ${selected ? 'selected' : ''}" data-drop="${item.id}" data-action="select-item" data-id="${item.id}"><div class="detail-head"><h3><button type="button" class="table-field" data-action="select-item" data-id="${item.id}">${escapeHTML(titleOf(item))}</button></h3><small>${item.fields.length}/${LIMIT} 个子控件</small></div><div class="design-children">${fields}</div><div class="detail-drop">${dropText}</div><p class="design-add">＋ ${escapeHTML(actionOf(item))}</p></section>`;
+    return `<section class="detail-card designer ${selected ? 'selected' : ''}" data-drop="${item.id}" data-action="select-item" data-id="${item.id}"><div class="detail-head"><h3><button type="button" class="table-field" data-action="select-item" data-id="${item.id}">${escapeHTML(titleOf(item))}</button></h3><small>${item.fields.length}/${LIMIT} 个子控件</small></div><div class="design-children">${sortHint}${fields}</div><div class="detail-drop">${dropText}</div><p class="design-add">＋ ${escapeHTML(actionOf(item))}</p></section>`;
   }
 
   function renderCanvas() {
@@ -1259,7 +1271,7 @@
   }
 
   function moveSortable(kind, owner, source, target, after) {
-    if (kind === 'column') {
+    if (kind !== 'option') {
       const item = findItem(owner);
       if (!isDetail(item) || !moveRelative(item.fields, source, target, after)) return;
       select(item.id, source);
@@ -1281,12 +1293,36 @@
   function configureSorting(container, kind, horizontal) {
     const targetSelector = `[data-sort-target="${kind}"]`;
     const handleSelector = `[data-sort-handle="${kind}"]`;
-    const belongsToDrag = target => sortDrag?.kind === kind && target?.dataset.sortOwner === sortDrag.owner;
+    let touchDrag;
+    let suppressClick = false;
+    const canDrop = (drag, target) => drag?.kind === kind && target?.dataset.sortOwner === drag.owner;
+    const clearMarker = () => {
+      const previous = container.querySelector(`${targetSelector}[data-insert]`);
+      if (previous) delete previous.dataset.insert;
+    };
+
+    function markTarget(drag, target, point) {
+      clearMarker();
+      if (canDrop(drag, target) && target.dataset.sortId !== drag.id) {
+        target.dataset.insert = sortSide(point, target, horizontal) ? 'after' : 'before';
+      }
+    }
+
+    function finishSort(drag, target, point) {
+      clearMarker();
+      if (canDrop(drag, target)) {
+        moveSortable(kind, Number(drag.owner), Number(drag.id), Number(target.dataset.sortId), sortSide(point, target, horizontal));
+      }
+    }
 
     container.addEventListener('dragstart', event => {
       const handle = event.target.closest(handleSelector);
-      if (!handle) return;
-      const target = handle.closest(targetSelector);
+      const target = handle?.closest(targetSelector) || (kind !== 'option' && event.target.matches(targetSelector) ? event.target : null);
+      if (!target) return;
+      if (touchDrag) {
+        event.preventDefault();
+        return;
+      }
       sortDrag = { kind, owner: target.dataset.sortOwner, id: target.dataset.sortId };
       event.dataTransfer.effectAllowed = 'move';
       event.dataTransfer.setData('text/plain', sortDrag.id);
@@ -1294,8 +1330,6 @@
     container.addEventListener('dragover', event => {
       if (sortDrag?.kind !== kind) return;
       const target = event.target.closest(targetSelector);
-      const previous = container.querySelector('[data-insert]');
-      if (previous && previous !== target) delete previous.dataset.insert;
       if (horizontal) {
         const table = event.target.closest(`[data-design-table="${sortDrag.owner}"]`);
         if (table) {
@@ -1304,10 +1338,10 @@
           if (event.clientX > bounds.right - 24) table.scrollLeft += 14;
         }
       }
-      if (!belongsToDrag(target)) return;
+      markTarget(sortDrag, target, event);
+      if (!canDrop(sortDrag, target)) return;
       event.preventDefault();
       event.dataTransfer.dropEffect = 'move';
-      if (target.dataset.sortId !== sortDrag.id) target.dataset.insert = sortSide(event, target, horizontal) ? 'after' : 'before';
     });
     container.addEventListener('dragleave', event => {
       const target = event.target.closest(`${targetSelector}[data-insert]`);
@@ -1315,10 +1349,9 @@
     });
     container.addEventListener('drop', event => {
       const target = event.target.closest(targetSelector);
-      if (!belongsToDrag(target)) return;
+      if (!canDrop(sortDrag, target)) return;
       event.preventDefault();
-      container.querySelectorAll('[data-insert]').forEach(element => { delete element.dataset.insert; });
-      moveSortable(kind, Number(sortDrag.owner), Number(sortDrag.id), Number(target.dataset.sortId), sortSide(event, target, horizontal));
+      finishSort(sortDrag, target, event);
       sortDrag = null;
     });
     container.addEventListener('keydown', event => {
@@ -1333,8 +1366,49 @@
       if (!target?.matches(targetSelector)) return;
       moveSortable(kind, Number(source.dataset.sortOwner), Number(source.dataset.sortId), Number(target.dataset.sortId), after);
     });
+
+    if (kind === 'option') return;
+
+    function targetAt(point) {
+      return document.elementFromPoint(point.clientX, point.clientY)?.closest(targetSelector);
+    }
+
+    container.addEventListener('pointerdown', event => {
+      const handle = event.target.closest(handleSelector);
+      if (!handle || event.pointerType === 'mouse' || !event.isPrimary) return;
+      const target = handle.closest(targetSelector);
+      suppressClick = false;
+      touchDrag = { kind, owner: target.dataset.sortOwner, id: target.dataset.sortId, pointerId: event.pointerId, x: event.clientX, y: event.clientY, moved: false };
+      handle.setPointerCapture(event.pointerId);
+    });
+    container.addEventListener('pointermove', event => {
+      if (touchDrag?.pointerId !== event.pointerId) return;
+      if (!touchDrag.moved && Math.hypot(event.clientX - touchDrag.x, event.clientY - touchDrag.y) < 6) return;
+      touchDrag.moved = true;
+      const target = targetAt(event);
+      markTarget(touchDrag, target, event);
+    });
+    container.addEventListener('pointerup', event => {
+      if (touchDrag?.pointerId !== event.pointerId) return;
+      const drag = touchDrag;
+      touchDrag = undefined;
+      if (!drag.moved) return;
+      suppressClick = true;
+      finishSort(drag, targetAt(event), event);
+    });
+    container.addEventListener('lostpointercapture', event => {
+      if (touchDrag?.pointerId !== event.pointerId) return;
+      touchDrag = undefined;
+      clearMarker();
+    });
+    container.addEventListener('click', event => {
+      if (!suppressClick) return;
+      suppressClick = false;
+      if (event.pointerType !== 'mouse' && event.target.closest(handleSelector)) event.stopImmediatePropagation();
+    }, true);
   }
 
+  configureSorting(canvas, 'list', false);
   configureSorting(canvas, 'column', true);
   configureSorting(properties, 'option', false);
 
