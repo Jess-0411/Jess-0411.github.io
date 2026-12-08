@@ -100,6 +100,35 @@
   .section h3 { font-size: 13px; margin-bottom: 8px; }
   .prop { display: grid; gap: 6px; margin-bottom: 14px; }
   .prop > span, .mode-label { font-size: 13px; font-weight: 650; }
+  .field-props { display: grid; gap: 15px; }
+  .setting-row { display: grid; grid-template-columns: 74px minmax(0, 1fr); gap: 4px 12px; align-items: center; min-height: 36px; }
+  .setting-label { text-align: right; font-size: 13px; color: #42574f; }
+  .setting-stack { display: grid; gap: 7px; min-width: 0; }
+  .setting-unit, .setting-toggle { display: flex; align-items: center; gap: 8px; }
+  .setting-unit { min-width: 0; font-size: 12px; }
+  .setting-unit input { max-width: 100px; }
+  .setting-message { grid-column: 2; font-size: 12px; color: var(--error); }
+  .setting-switch { appearance: none; display: inline-grid; align-items: center; flex: 0 0 35px; width: 35px; height: 20px; margin: 0; padding: 3px; border: 0; border-radius: 12px; background: #87958e; cursor: pointer; }
+  .setting-switch::before { content: ''; width: 14px; height: 14px; border-radius: 50%; background: #fff; }
+  .setting-switch:checked { background: var(--green); }
+  .setting-switch:checked::before { transform: translateX(15px); }
+  .text-control[readonly] { background: #f3f6f4; color: #60736a; }
+  .option-settings { min-width: 0; }
+  .option-heading { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 5px; }
+  .option-heading h3 { font-size: 13px; }
+  .option-row { position: relative; display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; gap: 5px; align-items: center; margin-top: 5px; }
+  .option-row .button { min-height: 33px; padding: 3px 6px; font-size: 12px; }
+  .reorder-handle { border: 0; border-radius: 4px; padding: 2px 4px; background: transparent; color: #47635a; cursor: grab; }
+  .reorder-handle:hover { background: #dbeee5; }
+  .reorder-handle:active { cursor: grabbing; }
+  .column-head { position: relative; }
+  .column-head-inner { display: flex; align-items: center; gap: 4px; }
+  .column-head[data-insert="before"] { box-shadow: inset 3px 0 var(--green); }
+  .column-head[data-insert="after"] { box-shadow: inset -3px 0 var(--green); }
+  .option-row[data-insert="before"] { box-shadow: 0 -2px var(--green); }
+  .option-row[data-insert="after"] { box-shadow: 0 2px var(--green); }
+  .design-department { display: flex; align-items: center; gap: 7px; }
+  .design-department strong { flex-shrink: 0; background: var(--green); color: #fff; border-radius: 12px; padding: 2px 7px; font-weight: 500; }
   .text-control { padding: 7px 9px; min-width: 0; width: 100%; border: 1px solid #bccdc4; border-radius: 7px; background: #fff; color: #20332d; }
   .text-control::placeholder { color: #5d7168; }
   textarea.text-control { min-height: 62px; resize: vertical; }
@@ -170,6 +199,13 @@
   .choices { display: flex; gap: 8px; flex-wrap: wrap; }
   .choices label { display: inline-flex; align-items: center; gap: 2px; overflow-wrap: anywhere; }
   .choices input { margin-left: 0; }
+  .choice-menu { min-width: 0; }
+  .choice-menu summary { display: flex; justify-content: space-between; gap: 6px; font-size: 13px; cursor: pointer; }
+  .choice-menu summary::-webkit-details-marker { display: none; }
+  .choice-menu summary::after { content: '⌄'; flex-shrink: 0; }
+  .choice-menu[open] summary::after { content: '⌃'; }
+  .choice-menu .choices { margin: 5px 0 0; padding: 6px; border: 1px solid var(--border); border-radius: 6px; }
+  .choice-caption, .range-duration { color: var(--muted); font-size: 12px; }
   .field-error { color: var(--error); font-size: 12px; }
   .detail-error { color: var(--error); background: #fff3f2; border: 1px solid #eed7d4; border-radius: 6px; padding: 6px 8px; font-size: 12px; margin-bottom: 8px; }
   .row-error { margin: 0 0 6px; white-space: normal; }
@@ -258,6 +294,9 @@
     .prd-body { padding: 14px; }
     .prd-trigger { min-width: 34px; padding-inline: 5px; }
     .preview-entry { gap: 4px; }
+    .setting-row { grid-template-columns: 1fr; }
+    .setting-label { text-align: left; }
+    .setting-message { grid-column: 1; }
   }
   @media (max-width: 375px) {
     .workspace { grid-template-columns: 1fr; }
@@ -344,7 +383,7 @@
 
       <section class="prd-section" aria-labelledby="prd-scope">
         <h3 id="prd-scope" tabindex="-1">3. 需求范围</h3>
-        <h4>In Scope</h4><p>明细配置、两种填写方式、明细行增删、校验提示，以及正式 OA 的模板版本、提交校验和历史回显规则。当前页面运行本地配置和填写预览，提交触发预览校验。</p>
+        <h4>In Scope</h4><p>明细配置与列排序、两种填写方式、明细行增删、八类字段属性、校验提示，以及正式 OA 的模板版本、提交校验和历史回显规则。当前页面运行本地配置和填写预览，提交触发预览校验。</p>
         <h4>Out of Scope</h4><p>审批条件和路由设计、明细嵌套、批量导入、公式计算和合计、打印样式，以及附件服务及关联审批单服务的独立建设。</p>
       </section>
 
@@ -355,7 +394,9 @@
           <tbody>
             <tr><td class="prd-module">模板配置</td><td>添加明细组</td><td>在表单外层点击或拖入「明细/表格」。支持多个组，每组独立计数，禁止组内再添加明细组。</td><td class="prd-priority">P0</td><td>原型支持</td></tr>
             <tr><td class="prd-module">模板配置</td><td>配置组属性</td><td>标题上限 50 字，动作名称上限 20 字。默认标题为「明细/表格」，默认动作名称为「添加」，留空时使用对应默认值。新建组默认列表，子控件初始为 0 个。</td><td class="prd-priority">P0</td><td>原型支持</td></tr>
-            <tr><td class="prd-module">子控件</td><td>添加和编辑</td><td>每组最多 10 个子控件，同类控件可重复添加。支持编辑标题和必填、上移、下移和删除。文本及数字控件可编辑输入提示，单选和多选可编辑选项。</td><td class="prd-priority">P0</td><td>九种类型见第 7 节</td></tr>
+            <tr><td class="prd-module">子控件</td><td>添加和排序</td><td>每组最多 10 个子控件，同类控件可重复添加。在设计区表格模式可拖动列头手柄，同组内移动，插入位置以目标列左侧或右侧标记。也可在属性面板上移、下移或删除。排序保留字段 ID 和已填值。</td><td class="prd-priority">P0</td><td>十种类型见第 7 节</td></tr>
+            <tr><td class="prd-module">字段配置</td><td>八类属性面板</td><td>单行、多行、数字、单选、多选、日期、部门和日期时间区间共用内外层配置规则。文本可配置最大长度，数字可配置小数位，日期可配置精度，日期时间区间另可配置起止提示、月份范围和时长。部门名称固定且必填，使用部门 ID 单选。</td><td class="prd-priority">P0</td><td>原型支持，部门使用示例数据</td></tr>
+            <tr><td class="prd-module">字段配置</td><td>选项与附加属性</td><td>单选、多选可新增、编辑、删除、拖动选项，至少保留一个名称非空且不重复的选项。选项默认收起，可配置展开。八类面板默认开启可打印。外层数字、单选和日期时间区间开启必填后，可在正式 OA 进入流程条件候选。</td><td class="prd-priority">P0</td><td>打印和流程条件在原型中提供配置或提示</td></tr>
             <tr><td class="prd-module">模板发布</td><td>草稿与校验</td><td>草稿可保存 0–10 个子控件。发布时每组须包含 1–10 个子控件，服务端核验层级、子控件类型、属性和选项，发布成功后生成版本。</td><td class="prd-priority">P0</td><td>正式 OA 接入项</td></tr>
             <tr><td class="prd-module">申请填写</td><td>布局和记录操作</td><td>列表每条记录纵向排列，表格每条记录一行、每个子字段一列。可新增和删除记录。切换模式或预览端保留输入值、记录顺序和稳定标识。</td><td class="prd-priority">P0</td><td>原型支持</td></tr>
             <tr><td class="prd-module">提交校验</td><td>校验明细组及字段</td><td>每个明细组至少一条有效记录。每条保留记录须至少填写一个有效值，并通过其必填和格式校验。失败时定位到组、行或字段。</td><td class="prd-priority">P0</td><td>原型本地校验，正式 OA 服务端复核</td></tr>
@@ -367,7 +408,7 @@
       <section class="prd-section" aria-labelledby="prd-flow">
         <h3 id="prd-flow" tabindex="-1">5. 核心流程与交互说明</h3>
         <ol>
-          <li><strong>配置模板</strong> 添加并选中明细组后，左侧点击常规控件或拖入组内即可添加。达到 10 个时提示上限，删除一个后可继续添加。选中子控件可编辑或调整顺序。组内字段均配完后，进入正式 OA 发布校验。</li>
+          <li><strong>配置模板</strong> 添加并选中明细组后，左侧点击常规控件或拖入组内即可添加。达到 10 个时提示上限，删除一个后可继续添加。表格模式下，拖动列头手柄到同组目标列的左侧或右侧。选项设置支持在同一字段内拖动。选项改名或移动保留已选值，删除后清除该选项的已选值。组内字段均配完后，进入正式 OA 发布校验。</li>
           <li><strong>填写申请</strong> 有子控件的明细组默认展示一条空记录。新增时按当前字段顺序创建空记录，删除时仅移除该条及其值，并重排显示序号。PC 使用右侧抽屉，移动端使用全屏表单。表格列溢出时在组内横向滚动。</li>
           <li><strong>提交申请</strong> 点击「发起审批」或「提交」后，先校验组、行和字段。校验失败时保留输入并定位首个错误。原型成功时显示预览校验通过。正式 OA 通过前后端校验后创建审批单并进入审批流程。</li>
         </ol>
@@ -378,6 +419,7 @@
         <ul>
           <li><strong>没有子控件</strong> 填写预览禁用新增明细，提交提示返回表单设计补齐。正式发布接口阻止空组进入已发布版本。</li>
           <li><strong>没有记录</strong> 可删除最后一行，提交时在对应组提示「请至少添加一条有效明细」。全空的保留行须填写或删除。纯空白文本、空数组按空值处理，数字 0 按有效值处理。</li>
+          <li><strong>字段限制</strong> 文本超长或数字超出小数位时保留原输入并提示自行修正。取消拖动或移出所属组时保留原字段顺序。部门为固定必填项。</li>
           <li><strong>格式与必填错误</strong> 有值的可选字段也须通过格式校验。日期时间区间须同时填写起止时间，结束时间须晚于或等于开始时间。未知字段、无效选项、越权附件及关联单由服务端拒绝。</li>
           <li><strong>模板变化和并发</strong> 新申请所用版本已失效时，提示重新加载最新模板并保留当次输入供核对。已提交审批按原版本回显。草稿更新使用修订号，冲突时禁止静默覆盖。</li>
         </ul>
@@ -393,6 +435,9 @@
           <li><strong>失败响应</strong> 校验错误返回 <code>code</code>、<code>message</code>，并按层级返回 <code>controlId</code>、<code>rowId</code>、<code>fieldId</code> 及对应的配置属性。缺少明细为组级错误，空行为行级错误，必填和格式错误为字段级错误。权限或版本冲突返回整单错误。校验拒绝时整单无新增记录。</li>
           <li><strong>权限及处理顺序</strong> 登录态确定租户和操作者。模板保存与发布要求模板管理权限，申请提交要求该模板的发起权限，详情按审批单数据权限读取。提交先鉴权，再检查请求是否已处理，随后对新请求校验有效版本和表单数据，并在同一事务内写入审批单与明细。</li>
         </ul>
+        <h4>【假设】字段配置属性</h4>
+        <p>文本的 <code>maxLength</code> 为正整数或空值，配置后按 Unicode 字符计数，留空时沿用平台默认限制。数字的 <code>decimals</code> 为 0–20 的整数，默认 0。单选、多选的 <code>options</code> 为有序 ID 和名称数组，<code>expanded</code> 默认关闭。八类字段的 <code>printable</code> 默认开启，审批打印按提交时的模板版本过滤。明细子字段按行校验必填。</p>
+        <p>日期的 <code>dateFormat</code> 支持 <code>day</code> 与 <code>minute</code>，默认后者。区间的 <code>minMonth</code>、<code>maxMonth</code> 使用 <code>YYYY-MM</code>，设定后首末月均可选，空白的一侧无限制。<code>showDuration</code> 默认关闭。日粒度显示日历日期差，分钟粒度显示小时和分钟。预览修改日期精度时保留日期，日粒度切回分钟时以当天 00:00 初始化。</p>
         <pre aria-label="申请数据示例"><code>{
   "templateId": "t-1", "templateVersionId": "tv-3", "requestId": "req-01",
   "fieldValues": {"f-purpose": "日常办公"},
@@ -406,23 +451,24 @@
           <tbody>
             <tr><td class="prd-type">单行文本</td><td>字符串。去除首尾空白后判断空值，拒绝换行。</td></tr>
             <tr><td class="prd-type">多行文本</td><td>字符串。支持换行，去除首尾空白后判断空值。</td></tr>
-            <tr><td class="prd-type">数字</td><td>十进制字符串。按合法有限数值校验，精度和范围沿用现有数字控件。</td></tr>
+            <tr><td class="prd-type">数字</td><td>有限十进制数字字符串。校验输入小数位不超过配置值。数值范围沿用平台数字控件。</td></tr>
             <tr><td class="prd-type">单选</td><td>一个选项 ID，须属于该模板版本的对应字段。</td></tr>
             <tr><td class="prd-type">多选</td><td>选项 ID 数组。校验归属和重复项，空数组视为空值。</td></tr>
-            <tr><td class="prd-type">日期</td><td><code>YYYY-MM-DD</code> 格式的有效日历日期。</td></tr>
-            <tr><td class="prd-type">日期时间区间</td><td><code>{start,end}</code>。两端均使用带时区偏移的 ISO 8601 时间，按时间点比较起止顺序。</td></tr>
+            <tr><td class="prd-type">日期</td><td>日粒度为 <code>YYYY-MM-DD</code> 格式的有效日历日期。分钟粒度使用带时区偏移的 ISO 8601 时间。</td></tr>
+            <tr><td class="prd-type">日期时间区间</td><td><code>{start,end}</code>。两端采用相同的日期精度。按组织时区校验月份边界，校验起止顺序并计算时长。</td></tr>
+            <tr><td class="prd-type">部门选择</td><td>单个部门 ID，固定必填。由正式 OA 校验同租户、有效部门及可选择权限。</td></tr>
             <tr><td class="prd-type">上传附件</td><td>附件 ID 数组。校验上传完成、租户归属和引用权限。原型使用本地选取文件演示。</td></tr>
             <tr><td class="prd-type">关联审批单</td><td>审批单 ID。校验同租户及申请人可见权限。原型使用示例审批单演示。</td></tr>
           </tbody>
         </table></div>
         <h4>【假设】正式 OA 埋点</h4>
-        <p>记录模板发布结果、填写端类型、明细行新增或删除、提交校验结果。属性使用模板版本、控件类型、行数及错误码。申请内容、附件名和关联审批单内容不进入埋点，原型数据仅在页面内处理。</p>
+        <p>记录模板发布结果、填写端类型、明细列排序、明细行新增或删除、提交校验结果。属性使用模板版本、控件类型、行数及错误码。申请内容、附件名和关联审批单内容不进入埋点，原型数据仅在页面内处理。</p>
       </section>
 
       <section class="prd-section" aria-labelledby="prd-risks">
         <h3 id="prd-risks" tabindex="-1">8. 风险、依赖与限制</h3>
         <ul>
-          <li>正式接入依赖模板版本存储、身份和权限、附件、审批流程及数据存储服务。接口负责人须对照第 7 节核实平台字段类型、数字精度、附件限制和请求体限制。</li>
+          <li>正式接入依赖模板版本存储、身份和权限、组织架构、附件、审批流程及数据存储服务。接口负责人须对照第 7 节核实组织时区、字段类型、数字精度、附件限制和请求体限制。</li>
           <li>10 个的上限作用于组内子控件。明细行受正式 OA 的请求体及存储限制约束，超限时返回可读错误。若审批流异步启动，须用可重试且按审批单 ID 去重的机制衔接持久化和流程启动。</li>
           <li>【假设】现有模板继续可读。新增明细只进入新发布版本，已提交的审批单保留原版本引用。模板缺少填写方式时读作列表。</li>
         </ul>
@@ -432,8 +478,10 @@
         <h3 id="prd-acceptance" tabindex="-1">9. 验收标准</h3>
         <ul>
           <li><strong>模板配置</strong> 第 10 个子控件添加成功，第 11 个被拦截，删除一个后可补回。两个明细组独立计数，组内拖入明细控件被拦截。</li>
+          <li><strong>排序与属性</strong> 将列移到同组目标列前后，列表与表格顺序一致。拖到其他组不发生移动。单选、多选选项改名或排序后已选值保持，删除后清除。核对八种面板在外层和明细组内的设置项。</li>
           <li><strong>填写和切换</strong> 两条记录在列表与表格、PC 与移动端之间切换后，字段顺序、明细顺序和填写值一致。宽表格可横向滚动。</li>
           <li><strong>提交校验</strong> 零条、全空行、缺少必填和时间区间错误均被阻止，对应错误可定位。若必填规则允许，仅填写有效数字 0 的一条记录可通过。删除额外空行后可提交有效记录。</li>
+          <li><strong>字段验证</strong> 文本超长、数字超出小数位、空部门和越界日期均被阻止。修改为合法值后可通过。区间两端日期合法时，展示时长与配置精度一致。</li>
           <li><strong>正式 OA 联调</strong> 空组草稿可保存且发布失败。非法子控件、未知字段、越权引用和失效版本均被拒绝且整单不落库。同一请求重试返回同一审批单，旧审批单按旧版本回显。</li>
         </ul>
       </section>
@@ -450,14 +498,23 @@
     text: { title: '单行文本输入', icon: '✎', hint: '请输入内容' },
     multiline: { title: '多行文本输入', icon: '≡', hint: '请输入内容' },
     number: { title: '数字输入框', icon: '#', hint: '请输入数字' },
-    single: { title: '单选框', icon: '◉', hint: '请选择一项' },
+    single: { title: '单选框', icon: '◉', hint: '请选择选项' },
     multiple: { title: '多选框', icon: '☑', hint: '请选择选项' },
-    date: { title: '日期', icon: '▦', hint: '请选择日期' },
+    date: { title: '日期', icon: '▦', hint: '请选择日期时间' },
     range: { title: '日期时间区间', icon: '↔', hint: '开始时间 — 结束时间' },
+    department: { title: '部门选择', icon: '♧', hint: '请选择部门' },
     attachment: { title: '上传附件', icon: '↑', hint: '选择本地文件' },
     linked: { title: '关联审批单', icon: '∞', hint: '请选择审批单' },
     detail: { title: '明细/表格', icon: '▤' }
   };
+  const departmentOptions = [
+    { id: 'dept-office', label: '行政办公室' },
+    { id: 'dept-teaching', label: '教务处' },
+    { id: 'dept-logistics', label: '总务处' }
+  ];
+  const textTypes = ['text', 'multiline'];
+  const settingTypes = [...textTypes, 'number', 'single', 'multiple', 'date', 'department', 'range'];
+  const conditionTypes = ['number', 'single', 'range'];
   const linkedOptions = ['OA-001 · 办公用品采购申请', 'OA-002 · 部门领用申请'];
   const state = {
     items: [], selected: null, selectedField: null, values: new Map(), rows: new Map(), errors: new Map(), detailErrors: new Map()
@@ -476,6 +533,7 @@
   const toast = document.querySelector('#toast');
   let nextId = 0;
   let dragType = null;
+  let sortDrag = null;
   let toastTimer;
   let previewDevice = 'auto';
   let previewOpener;
@@ -487,8 +545,16 @@
   }
 
   function makeField(type) {
-    const field = { id: id(), type, title: types[type].title, hint: types[type].hint, required: false };
-    if (type === 'single' || type === 'multiple') field.options = ['选项 1', '选项 2'];
+    const field = { id: id(), type, title: types[type].title, hint: '', required: type === 'department' };
+    if (settingTypes.includes(type)) field.printable = true;
+    if (textTypes.includes(type)) field.maxLength = null;
+    if (type === 'number') field.decimals = 0;
+    if (type === 'single' || type === 'multiple') {
+      field.options = ['选项1', '选项2'].map(label => ({ id: id(), label }));
+      field.expanded = false;
+    }
+    if (type === 'date' || type === 'range') field.dateFormat = 'minute';
+    if (type === 'range') Object.assign(field, { startHint: '开始时间', endHint: '结束时间', minMonth: '', maxMonth: '', showDuration: false });
     return field;
   }
 
@@ -507,6 +573,11 @@
   function isDetail(item) { return item?.type === 'detail'; }
   function titleOf(item) { return item.title.trim() || types[item.type].title; }
   function actionOf(item) { return item.action.trim() || DEFAULT_DETAIL_ACTION; }
+  function hintOf(field) {
+    if (field.type === 'date' && field.dateFormat === 'day') return field.hint.trim() || '请选择日期';
+    return field.hint.trim() || types[field.type].hint;
+  }
+  function rangeCaption(field, side) { return field[`${side}Hint`].trim() || (side === 'start' ? '开始时间' : '结束时间'); }
   function requiredMark(field) { return field.required ? '<span class="required" aria-hidden="true">*</span>' : ''; }
 
   function tile(type) {
@@ -514,7 +585,7 @@
     return `<button type="button" class="tile ${type === 'detail' ? 'tile-feature' : ''}" draggable="true" data-action="add-control" data-type="${type}"><span class="tile-icon" aria-hidden="true">${icon}</span><span>${title}</span></button>`;
   }
 
-  document.querySelector('#basic-controls').innerHTML = Object.keys(types).slice(0, 7).map(tile).join('');
+  document.querySelector('#basic-controls').innerHTML = settingTypes.map(tile).join('');
   document.querySelector('#special-controls').innerHTML = ['attachment', 'linked', 'detail'].map(tile).join('');
 
   function showToast(message) {
@@ -552,26 +623,40 @@
   }
 
   function designValue(field) {
-    return `<span class="design-value ${field.type === 'multiline' ? 'multiline' : ''}">${escapeHTML(field.hint || types[field.type].hint)}</span>`;
+    const hint = escapeHTML(hintOf(field));
+    if (field.type === 'department') return `<span class="design-value design-department"><strong>选择部门</strong>${hint}</span>`;
+    if (field.type === 'range') return `<span class="design-value">${escapeHTML(rangeCaption(field, 'start'))} — ${escapeHTML(rangeCaption(field, 'end'))}</span>`;
+    if (field.options && field.expanded) {
+      const marker = field.type === 'single' ? '○' : '□';
+      return `<span class="design-value">${field.options.map(option => `${marker} ${escapeHTML(option.label)}`).join('　')}</span>`;
+    }
+    return `<span class="design-value ${field.type === 'multiline' ? 'multiline' : ''}">${hint}${field.options ? '　⌄' : ''}</span>`;
   }
 
   function renderDesignDetail(item) {
     const selected = state.selected === item.id;
     let fields = '<p class="muted">暂无子控件</p>';
     if (item.fields.length && item.mode === 'table') {
-      const heads = item.fields.map(field => `<th scope="col"><button type="button" class="table-field ${selected && state.selectedField === field.id ? 'selected' : ''}" data-action="select-child" data-id="${item.id}" data-field="${field.id}">${requiredMark(field)}${escapeHTML(titleOf(field))}</button></th>`).join('');
-      fields = `<div class="table-scroll" tabindex="0" aria-label="明细表格设计"><table><thead><tr><th class="index" scope="col">序号</th>${heads}</tr></thead><tbody><tr><td class="index">1</td>${item.fields.map(field => `<td>${designValue(field)}</td>`).join('')}</tr></tbody></table></div>`;
+      const heads = item.fields.map(field => {
+        const label = escapeHTML(titleOf(field));
+        const selection = `data-action="select-child" data-id="${item.id}" data-field="${field.id}"`;
+        const handle = `<button type="button" class="reorder-handle" draggable="true" data-sort-handle="column" ${selection} aria-label="移动 ${label} 列" title="拖动列，或用左右方向键移动">⠿</button>`;
+        return `<th scope="col" class="column-head" data-sort-target="column" data-sort-owner="${item.id}" data-sort-id="${field.id}"><div class="column-head-inner">${handle}<button type="button" class="table-field ${selected && state.selectedField === field.id ? 'selected' : ''}" ${selection}>${requiredMark(field)}${label}</button></div></th>`;
+      }).join('');
+      fields = `<div class="table-scroll" data-design-table="${item.id}" tabindex="0" aria-label="明细表格设计"><table><thead><tr><th class="index" scope="col">序号</th>${heads}</tr></thead><tbody><tr><td class="index">1</td>${item.fields.map(field => `<td>${designValue(field)}</td>`).join('')}</tr></tbody></table></div>`;
     } else if (item.fields.length) {
-      fields = item.fields.map(field => `<div class="design-child ${selected && state.selectedField === field.id ? 'selected' : ''}" role="button" tabindex="0" data-action="select-child" data-id="${item.id}" data-field="${field.id}"><p class="field-title">${requiredMark(field)}${escapeHTML(titleOf(field))}</p>${designValue(field)}</div>`).join('');
+      fields = item.fields.map(field => `<div class="design-child ${selected && state.selectedField === field.id ? 'selected' : ''}" role="button" tabindex="0" aria-label="${escapeHTML(titleOf(field))}" data-action="select-child" data-id="${item.id}" data-field="${field.id}"><p class="field-title">${requiredMark(field)}${escapeHTML(titleOf(field))}</p>${designValue(field)}</div>`).join('');
     }
     const dropText = item.fields.length >= LIMIT ? '已达到 10 个子控件上限' : '将子控件拖到此处';
     return `<section class="detail-card designer ${selected ? 'selected' : ''}" data-drop="${item.id}" data-action="select-item" data-id="${item.id}"><div class="detail-head"><h3><button type="button" class="table-field" data-action="select-item" data-id="${item.id}">${escapeHTML(titleOf(item))}</button></h3><small>${item.fields.length}/${LIMIT} 个子控件</small></div><div class="design-children">${fields}</div><div class="detail-drop">${dropText}</div><p class="design-add">＋ ${escapeHTML(actionOf(item))}</p></section>`;
   }
 
   function renderCanvas() {
+    const scrolls = new Map([...canvas.querySelectorAll('[data-design-table]')].map(table => [table.dataset.designTable, table.scrollLeft]));
     canvas.innerHTML = state.items.map(item => isDetail(item) ? renderDesignDetail(item) :
       `<div class="design-card ${state.selected === item.id ? 'selected' : ''}" role="button" tabindex="0" data-action="select-item" data-id="${item.id}"><p class="field-title">${requiredMark(item)}${escapeHTML(titleOf(item))}</p>${designValue(item)}</div>`).join('') +
       '<button type="button" class="drop-root" data-drop="root" data-action="select-root">添加到表单外层</button>';
+    canvas.querySelectorAll('[data-design-table]').forEach(table => { table.scrollLeft = scrolls.get(table.dataset.designTable) || 0; });
   }
 
   function modeButtons(item) {
@@ -581,6 +666,56 @@
 
   function propInput(label, name, value, maxlength) {
     return `<label class="prop"><span>${label}</span><input class="text-control" data-prop="${name}" value="${escapeHTML(value)}" maxlength="${maxlength}"></label>`;
+  }
+
+  function settingRow(label, content, validation = false) {
+    return `<div class="setting-row"><span class="setting-label">${label}</span>${content}${validation ? '<span class="setting-message" data-setting-message role="status" hidden></span>' : ''}</div>`;
+  }
+
+  function settingText(label, name, value, placeholder = '', readonly = false) {
+    return `<input class="text-control" data-prop="${name}" aria-label="${label}" value="${escapeHTML(value)}" placeholder="${placeholder}" maxlength="50" ${readonly ? 'readonly' : ''}>`;
+  }
+
+  function settingSwitch(label, name, checked, note = '') {
+    return settingRow(label, `<div class="setting-toggle"><input type="checkbox" class="setting-switch" data-prop="${name}" aria-label="${label}" ${checked ? 'checked' : ''}>${note ? `<small class="muted">${note}</small>` : ''}</div>`);
+  }
+
+  function optionSettings(field) {
+    const rows = field.options.map((option, index) => {
+      const order = index + 1;
+      return `<div class="option-row" data-sort-target="option" data-sort-owner="${field.id}" data-sort-id="${option.id}"><button type="button" class="reorder-handle" data-sort-handle="option" draggable="true" aria-label="移动第 ${order} 个选项" title="拖动选项，或用上下方向键移动">⠿</button><input class="text-control" data-option-label="${option.id}" aria-label="选项 ${order}" value="${escapeHTML(option.label)}"><button type="button" class="button danger" data-action="delete-option" data-option="${option.id}" aria-label="删除第 ${order} 个选项" ${field.options.length === 1 ? 'disabled' : ''}>删除</button></div>`;
+    }).join('');
+    return `<section class="option-settings"><div class="option-heading"><h3>选项设置</h3><button type="button" class="link" data-action="add-option">＋ 新增选项</button></div>${rows}</section>`;
+  }
+
+  function fieldSettings(field, nested) {
+    const department = field.type === 'department';
+    let content = settingRow('表单名称', settingText('表单名称', 'title', field.title, '', department));
+    if (field.type === 'range') {
+      content += settingRow('提示文字', `<div class="setting-stack">${settingText('开始时间提示文字', 'startHint', field.startHint, '开始时间')}${settingText('结束时间提示文字', 'endHint', field.endHint, '结束时间')}</div>`);
+      content += settingRow('日期范围', `<div class="setting-stack"><input class="text-control" type="month" data-prop="minMonth" aria-label="开始年月" value="${escapeHTML(field.minMonth)}"><input class="text-control" type="month" data-prop="maxMonth" aria-label="结束年月" value="${escapeHTML(field.maxMonth)}"></div>`, true);
+    } else {
+      const placeholder = field.type === 'date' ? '请设置日期提示' : '请设置提示语';
+      content += settingRow('提示文字', settingText('提示文字', 'hint', field.hint, placeholder));
+    }
+    if (textTypes.includes(field.type)) {
+      content += settingRow('最大长度', `<input class="text-control" type="number" min="1" step="1" data-prop="maxLength" aria-label="最大长度" value="${escapeHTML(field.maxLength)}" placeholder="最大长度">`, true);
+    }
+    if (field.type === 'number') {
+      content += settingRow('保留小数', `<div class="setting-unit"><input class="text-control" type="number" min="0" max="20" step="1" data-prop="decimals" aria-label="保留小数" value="${field.decimals}"><span>位</span></div>`, true);
+    }
+    if (field.options) {
+      content += optionSettings(field) + settingSwitch('选项展开', 'expanded', field.expanded);
+    }
+    if ('dateFormat' in field) {
+      content += settingRow('日期格式', `<select class="text-control" data-prop="dateFormat" aria-label="日期格式"><option value="minute" ${field.dateFormat === 'minute' ? 'selected' : ''}>年-月-日 时:分</option><option value="day" ${field.dateFormat === 'day' ? 'selected' : ''}>年-月-日</option></select>`);
+    }
+    if (field.type === 'range') content += settingSwitch('展示时长', 'showDuration', field.showDuration);
+    if (!department) {
+      const note = !nested && conditionTypes.includes(field.type) ? '勾选后可作为流程条件' : '';
+      content += settingSwitch('必填项', 'required', field.required, note);
+    }
+    return `<div class="field-props">${content}${settingSwitch('可打印', 'printable', field.printable)}</div>`;
   }
 
   function renderProperties() {
@@ -593,14 +728,14 @@
       const destination = detail ? `<div class="destination"><span>添加位置 <strong id="destination-name">${escapeHTML(titleOf(item))}</strong></span><button class="link" type="button" data-action="select-root">切换至表单外层</button></div>` : '';
       content = destination + `<div class="property-title"><h2>控件属性</h2><small>${types[field.type].title}</small></div>`;
       if (detail && !editingDetail) content += `<button class="link" type="button" data-action="select-item" data-id="${item.id}">‹ 返回明细属性</button>`;
-      content += propInput('标题', 'title', field.title, 50);
       if (editingDetail) {
         const children = item.fields.map(child => `<button class="field-selector" type="button" data-action="select-child" data-id="${item.id}" data-field="${child.id}"><span>${requiredMark(child)}${escapeHTML(titleOf(child))}</span><span aria-hidden="true">›</span></button>`).join('');
-        content += propInput('动作名称', 'action', field.action, 20) + `<div class="prop"><span class="mode-label">填写方式</span>${modeButtons(item)}</div>`;
+        content += propInput('标题', 'title', field.title, 50) + propInput('动作名称', 'action', field.action, 20) + `<div class="prop"><span class="mode-label">填写方式</span>${modeButtons(item)}</div>`;
         content += `<div class="section"><h3>子控件 <span class="muted">${item.fields.length}/${LIMIT}</span></h3><p class="muted">点击左侧普通控件添加，也可拖入明细。</p><div class="field-list">${children}</div></div>`;
+      } else if (settingTypes.includes(field.type)) {
+        content += fieldSettings(field, detail);
       } else {
-        if (['text', 'multiline', 'number'].includes(field.type)) content += propInput('输入提示', 'hint', field.hint, 50);
-        if (field.options) content += `<label class="prop"><span>选项（每行一个）</span><textarea class="text-control" data-prop="options">${escapeHTML(field.options.join('\n'))}</textarea></label>`;
+        content += propInput('标题', 'title', field.title, 50);
         content += `<label class="rule"><input type="checkbox" data-prop="required" ${field.required ? 'checked' : ''}>必填</label>`;
       }
       if (detail && !editingDetail) {
@@ -672,29 +807,73 @@
     }
   }
 
+  function renderSelect(options, attributes, value, hint) {
+    return `<select class="text-control" ${attributes}><option value="">${hint}</option>${options.map(option => `<option value="${escapeHTML(option.id)}" ${String(option.id) === value ? 'selected' : ''}>${escapeHTML(option.label)}</option>`).join('')}</select>`;
+  }
+
+  function renderChoices(field, key, value, error, attributes, label, hint) {
+    const single = field.type === 'single';
+    if (single && !field.expanded) return renderSelect(field.options, attributes, value, hint);
+    const inputType = single ? 'radio' : 'checkbox';
+    const choices = field.options.map(option => {
+      const optionId = String(option.id);
+      const checked = single ? value === optionId : value?.includes(optionId);
+      return `<label><input type="${inputType}" name="${key}" data-key="${key}" value="${optionId}" aria-describedby="error-${key}" ${error ? 'aria-invalid="true"' : ''} ${checked ? 'checked' : ''}><span>${escapeHTML(option.label)}</span></label>`;
+    }).join('');
+    const group = `<div class="choices" role="${single ? 'radiogroup' : 'group'}" aria-label="${label}">${choices}</div>`;
+    if (field.expanded) return `${field.hint.trim() ? `<p class="choice-caption">${hint}</p>` : ''}${group}`;
+    const selected = field.options.filter(option => value?.includes(String(option.id))).map(option => option.label).join('、');
+    return `<details class="choice-menu" data-choice-hint="${hint}"><summary class="text-control" ${attributes}><span>${escapeHTML(selected) || hint}</span></summary>${group}</details>`;
+  }
+
+  function rangeLimits(field) {
+    const time = field.dateFormat === 'minute';
+    const minimum = field.minMonth && `${field.minMonth}-01${time ? 'T00:00' : ''}`;
+    if (!field.maxMonth) return { minimum, maximum: '' };
+    const [year, month] = field.maxMonth.split('-').map(Number);
+    const lastDay = new Date(0);
+    lastDay.setUTCFullYear(year, month, 0);
+    return { minimum, maximum: `${field.maxMonth}-${lastDay.getUTCDate()}${time ? 'T23:59' : ''}` };
+  }
+
+  function rangeDuration(field, value) {
+    if (!value?.start || !value?.end || validationError(field, value)) return '';
+    const day = field.dateFormat === 'day';
+    const timeOf = date => Date.parse(`${date}${day ? 'T00:00' : ''}Z`);
+    const minutes = (timeOf(value.end) - timeOf(value.start)) / 60000;
+    if (!Number.isFinite(minutes)) return '';
+    return day ? `时长 ${minutes / 1440} 天` : `时长 ${Math.floor(minutes / 60)} 小时 ${minutes % 60} 分钟`;
+  }
+
   function renderInput(field, key, error) {
     const val = state.values.get(key);
     const label = escapeHTML(titleOf(field));
     const attributes = `data-key="${key}" aria-label="${label}" aria-describedby="error-${key}"${error ? ' aria-invalid="true"' : ''}${field.required && !field.options ? ' aria-required="true"' : ''}`;
-    const hint = escapeHTML(field.hint || types[field.type].hint);
+    const hint = escapeHTML(hintOf(field));
     switch (field.type) {
       case 'text':
       case 'number':
-      case 'date':
         return `<input class="text-control" ${attributes} type="${field.type}" value="${escapeHTML(val)}" placeholder="${hint}" ${field.type === 'number' ? 'step="any"' : ''}>`;
+      case 'date':
+        return `<input class="text-control" ${attributes} type="${field.dateFormat === 'day' ? 'date' : 'datetime-local'}" value="${escapeHTML(val)}"><span class="choice-caption">${hint}</span>`;
       case 'multiline':
         return `<textarea class="text-control" ${attributes} placeholder="${hint}">${escapeHTML(val)}</textarea>`;
-      case 'range':
-        return `<div class="range">${[['start', '开始时间'], ['end', '结束时间']].map(([side, caption]) => `<label>${caption}<input class="text-control" type="datetime-local" data-key="${key}" data-part="${side}" aria-label="${label} ${caption}" aria-describedby="error-${key}" ${error ? 'aria-invalid="true"' : ''} value="${escapeHTML(val?.[side])}"></label>`).join('')}</div>`;
-      case 'single':
-      case 'multiple': {
-        const choiceType = field.type === 'single' ? 'radio' : 'checkbox';
-        const choices = field.options.map(option => {
-          const checked = choiceType === 'radio' ? val === option : val?.includes(option);
-          return `<label><input type="${choiceType}" name="${key}" data-key="${key}" value="${escapeHTML(option)}" aria-describedby="error-${key}" ${error ? 'aria-invalid="true"' : ''} ${checked ? 'checked' : ''}>${escapeHTML(option)}</label>`;
+      case 'range': {
+        const { minimum, maximum } = rangeLimits(field);
+        const inputType = field.dateFormat === 'day' ? 'date' : 'datetime-local';
+        const limits = `${minimum ? `min="${escapeHTML(minimum)}"` : ''} ${maximum ? `max="${escapeHTML(maximum)}"` : ''}`;
+        const inputs = ['start', 'end'].map(side => {
+          const caption = escapeHTML(rangeCaption(field, side));
+          return `<label>${caption}<input class="text-control" type="${inputType}" data-key="${key}" data-part="${side}" aria-label="${label} ${caption}" aria-describedby="error-${key}" ${field.required ? 'aria-required="true"' : ''} ${error ? 'aria-invalid="true"' : ''} value="${escapeHTML(val?.[side])}" ${limits}></label>`;
         }).join('');
-        return `<div class="choices" role="${choiceType === 'radio' ? 'radiogroup' : 'group'}" aria-label="${label}">${choices}</div>`;
+        const duration = field.showDuration ? rangeDuration(field, val) : '';
+        return `<div class="range">${inputs}</div>${field.showDuration ? `<output class="range-duration" ${duration ? '' : 'hidden'}>${duration}</output>` : ''}`;
       }
+      case 'single':
+      case 'multiple':
+        return renderChoices(field, key, val, error, attributes, label, hint);
+      case 'department':
+        return renderSelect(departmentOptions, attributes, val, hint);
       case 'attachment':
         return `<div class="file-picker"><input type="file" id="file-${key}" multiple ${attributes}><label class="button" for="file-${key}">选择文件</label></div><div data-attachments="${key}">${fileListing(key)}</div>`;
       case 'linked':
@@ -711,7 +890,7 @@
   function renderPreviewField(field, rowId = null, showTitle = true) {
     const key = fieldKey(field, rowId);
     const error = state.errors.get(key);
-    return `<div class="preview-field" data-preview-field="${key}">${showTitle ? `<p class="field-title">${requiredMark(field)}${escapeHTML(titleOf(field))}</p>` : ''}${renderInput(field, key, error)}<span id="error-${key}" class="field-error" ${error ? '' : 'hidden'}>${escapeHTML(error)}</span></div>`;
+    return `<div class="preview-field" data-preview-field="${key}" data-preview-control="${field.id}">${showTitle ? `<p class="field-title">${requiredMark(field)}${escapeHTML(titleOf(field))}</p>` : ''}${renderInput(field, key, error)}<span id="error-${key}" class="field-error" ${error ? '' : 'hidden'}>${escapeHTML(error)}</span></div>`;
   }
 
   function deleteRowButton(item, rowId, index) {
@@ -798,8 +977,22 @@
       value = Array.from(input.files);
     }
     state.values.set(key, value);
-    const attachments = previewBody.querySelector(`[data-attachments="${key}"]`);
+    const wrapper = input.closest('[data-preview-field]');
+    const attachments = wrapper.querySelector(`[data-attachments="${key}"]`);
     if (attachments) attachments.innerHTML = fileListing(key);
+    const menu = input.closest('.choice-menu');
+    if (menu) {
+      const selected = [...menu.querySelectorAll('input:checked')].map(option => option.nextElementSibling.textContent);
+      menu.querySelector('summary span').textContent = selected.join('、') || menu.dataset.choiceHint;
+    }
+    const duration = wrapper.querySelector('.range-duration');
+    if (duration) {
+      const fieldId = Number(wrapper.dataset.previewControl);
+      const detail = findItem(Number(wrapper.closest('[data-preview-detail]')?.dataset.previewDetail));
+      const field = detail ? detail.fields.find(child => child.id === fieldId) : findItem(fieldId);
+      duration.textContent = rangeDuration(field, value);
+      duration.hidden = !duration.textContent;
+    }
     if (state.errors.delete(key)) {
       document.querySelector(`#error-${key}`).hidden = true;
       previewBody.querySelectorAll(`[data-key="${key}"]`).forEach(control => control.removeAttribute('aria-invalid'));
@@ -819,10 +1012,22 @@
 
   function validationError(field, value) {
     if (field.type === 'range') {
-      if (value?.start && value?.end) return value.start > value.end ? '结束时间须晚于或等于开始时间。' : '';
-      return field.required || value?.start || value?.end ? '请选择开始时间和结束时间。' : '';
+      const { start, end } = value || {};
+      if (!start || !end) return field.required || start || end ? '请选择开始时间和结束时间。' : '';
+      if (start > end) return '结束时间须晚于或等于开始时间。';
+      const { minimum, maximum } = rangeLimits(field);
+      if ((minimum && start < minimum) || (maximum && end > maximum)) return '请选择日期范围内的开始和结束时间。';
+      return '';
     }
-    return field.required && !hasValue(value) ? '请完成此项。' : '';
+    if (!hasValue(value)) return field.required ? '请完成此项。' : '';
+    if (textTypes.includes(field.type) && field.maxLength !== null && Array.from(value).length > field.maxLength) {
+      return `最多可输入 ${field.maxLength} 个字符。`;
+    }
+    if (field.type === 'number') {
+      if (!/^-?(?:\d+(?:\.\d+)?|\.\d+)$/.test(value) || !Number.isFinite(Number(value))) return '请输入有效的十进制数字。';
+      if ((value.split('.')[1]?.length || 0) > field.decimals) return `最多可输入 ${field.decimals} 位小数。`;
+    }
+    return '';
   }
 
   function validate(event) {
@@ -842,9 +1047,10 @@
         let invalid = false;
         for (const field of fields) {
           const key = fieldKey(field, rowId);
-          const input = previewBody.querySelector(`[data-key="${key}"]`);
+          const controls = previewBody.querySelectorAll(`[data-key="${key}"]`);
           const value = state.values.get(key);
-          const error = input?.validity.badInput ? '请输入有效的内容。' : validationError(field, value);
+          const badInput = Array.from(controls).some(control => control.validity?.badInput);
+          const error = badInput ? '请输入有效的内容。' : validationError(field, value);
           filled ||= hasValue(value);
           if (error) {
             state.errors.set(key, error);
@@ -874,6 +1080,8 @@
       case 'set-mode': setMode(itemId, mode, preview.open); break;
       case 'delete-control': deleteControl(); break;
       case 'move-child': moveChild(Number(offset)); break;
+      case 'add-option': addOption(); break;
+      case 'delete-option': deleteOption(Number(target.dataset.option)); break;
       case 'preview': openPreview(target); break;
       case 'close-preview': preview.close(); break;
       case 'add-row': updateRow(itemId, null); break;
@@ -894,32 +1102,123 @@
     event.target.click();
   });
 
-  properties.addEventListener('input', event => {
-    const name = event.target.dataset.prop;
-    if (!name) return;
+  function activeField(item = findItem(state.selected)) {
+    return state.selectedField ? item.fields.find(child => child.id === state.selectedField) : item;
+  }
+
+  function updateFieldValues(item, field, update) {
+    for (const rowId of isDetail(item) ? state.rows.get(item.id) || [] : [null]) {
+      const key = fieldKey(field, rowId);
+      if (state.values.has(key)) state.values.set(key, update(state.values.get(key)));
+    }
+  }
+
+  function focusOption(optionId) {
+    properties.querySelector(`[data-option-label="${optionId}"]`)?.focus();
+  }
+
+  function addOption() {
+    const field = activeField();
+    if (!field?.options) return;
+    let number = field.options.length + 1;
+    while (field.options.some(option => option.label === `选项${number}`)) number++;
+    const option = { id: id(), label: `选项${number}` };
+    field.options.push(option);
+    renderDesigner();
+    focusOption(option.id);
+  }
+
+  function deleteOption(optionId) {
     const item = findItem(state.selected);
-    const field = state.selectedField ? item.fields.find(child => child.id === state.selectedField) : item;
-    if (name === 'options') {
-      const options = [...new Set(event.target.value.split('\n').map(option => option.trim()).filter(Boolean))];
-      if (!options.length) return;
-      field.options = options;
-      for (const rowId of isDetail(item) ? state.rows.get(item.id) || [] : [null]) {
-        const key = fieldKey(field, rowId);
-        const current = state.values.get(key);
-        if (Array.isArray(current)) state.values.set(key, current.filter(option => options.includes(option)));
-        else if (!options.includes(current)) state.values.delete(key);
-      }
-    } else field[name] = name === 'required' ? event.target.checked : event.target.value;
+    const field = activeField(item);
+    if (!field?.options || field.options.length <= 1) return;
+    const index = field.options.findIndex(option => option.id === optionId);
+    if (index < 0) return;
+    field.options.splice(index, 1);
+    const removed = String(optionId);
+    updateFieldValues(item, field, value => Array.isArray(value) ? value.filter(choice => choice !== removed) : value === removed ? '' : value);
+    renderDesigner();
+    focusOption(field.options[Math.min(index, field.options.length - 1)].id);
+  }
+
+  function setOptionLabel(input, field) {
+    const option = field.options.find(current => current.id === Number(input.dataset.optionLabel));
+    const label = input.value.trim();
+    if (!label || field.options.some(current => current !== option && current.label === label)) {
+      input.value = option.label;
+      showToast(label ? '选项名称不能重复。' : '请填写选项名称。');
+      return;
+    }
+    option.label = label;
+    input.value = label;
+    if (field.expanded) renderCanvas();
+  }
+
+  function setSettingMessage(input, message) {
+    const status = input.closest('.setting-row').querySelector('[data-setting-message]');
+    status.textContent = message;
+    status.hidden = !message;
+  }
+
+  function updateNumericSetting(input, field) {
+    const decimals = input.dataset.prop === 'decimals';
+    const value = input.value ? input.valueAsNumber : decimals ? 0 : null;
+    if (!input.validity.valid || (value !== null && !Number.isSafeInteger(value))) {
+      setSettingMessage(input, decimals ? '请输入 0–20 之间的整数。' : '请输入大于 0 的整数。');
+    } else {
+      field[input.dataset.prop] = value;
+      setSettingMessage(input, '');
+    }
+    input.value = field[input.dataset.prop] ?? '';
+  }
+
+  function updateMonthSetting(input, field) {
+    const name = input.dataset.prop;
+    const min = name === 'minMonth' ? input.value : field.minMonth;
+    const max = name === 'maxMonth' ? input.value : field.maxMonth;
+    if (!input.validity.valid || (min && max && min > max)) {
+      setSettingMessage(input, '开始年月须早于或等于结束年月。');
+      input.value = field[name];
+      return;
+    }
+    field[name] = input.value;
+    setSettingMessage(input, '');
+  }
+
+  function updateDateFormat(item, field, format) {
+    if (field.dateFormat === format) return;
+    field.dateFormat = format;
+    const convert = value => !value ? '' : format === 'day' ? value.split('T')[0] : `${value}T00:00`;
+    updateFieldValues(item, field, value => field.type === 'range' ? { start: convert(value.start), end: convert(value.end) } : convert(value));
+    renderCanvas();
+  }
+
+  const commitSettings = ['decimals', 'maxLength', 'minMonth', 'maxMonth', 'dateFormat'];
+
+  properties.addEventListener('input', event => {
+    const input = event.target;
+    const name = input.dataset.prop;
+    if (!name || commitSettings.includes(name)) return;
+    const item = findItem(state.selected);
+    const field = activeField(item);
+    field[name] = input.type === 'checkbox' ? input.checked : input.value;
     renderCanvas();
     const destination = properties.querySelector('#destination-name');
     if (destination) destination.textContent = titleOf(item);
   });
 
   properties.addEventListener('change', event => {
-    if (event.target.dataset.prop !== 'options') return;
+    const input = event.target;
     const item = findItem(state.selected);
-    const field = state.selectedField ? item.fields.find(child => child.id === state.selectedField) : item;
-    event.target.value = field.options.join('\n');
+    const field = activeField(item);
+    if (input.dataset.optionLabel) setOptionLabel(input, field);
+    switch (input.dataset.prop) {
+      case 'decimals':
+      case 'maxLength': updateNumericSetting(input, field); break;
+      case 'minMonth':
+      case 'maxMonth': updateMonthSetting(input, field); break;
+      case 'dateFormat': updateDateFormat(item, field, input.value); break;
+    }
   });
 
   previewBody.addEventListener('input', event => {
@@ -957,6 +1256,97 @@
     previewOpener?.focus();
   });
 
+  function moveRelative(items, sourceId, targetId, after) {
+    const from = items.findIndex(item => item.id === sourceId);
+    const target = items.findIndex(item => item.id === targetId);
+    if (from < 0 || target < 0 || from === target) return false;
+    const to = target + Number(after) - Number(from < target);
+    if (from === to) return false;
+    const [item] = items.splice(from, 1);
+    items.splice(to, 0, item);
+    return true;
+  }
+
+  function moveSortable(kind, owner, source, target, after) {
+    if (kind === 'column') {
+      const item = findItem(owner);
+      if (!isDetail(item) || !moveRelative(item.fields, source, target, after)) return;
+      select(item.id, source);
+    } else {
+      const field = activeField();
+      if (field?.id !== owner || !moveRelative(field.options, source, target, after)) return;
+      renderDesigner();
+    }
+    const handle = document.querySelector(`[data-sort-id="${source}"] [data-sort-handle="${kind}"]`);
+    handle?.focus({ preventScroll: true });
+    handle?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  }
+
+  function sortSide(event, target, horizontal) {
+    const bounds = target.getBoundingClientRect();
+    return horizontal ? event.clientX > bounds.left + bounds.width / 2 : event.clientY > bounds.top + bounds.height / 2;
+  }
+
+  function configureSorting(container, kind, horizontal) {
+    const targetSelector = `[data-sort-target="${kind}"]`;
+    const handleSelector = `[data-sort-handle="${kind}"]`;
+    const belongsToDrag = target => sortDrag?.kind === kind && target?.dataset.sortOwner === sortDrag.owner;
+
+    container.addEventListener('dragstart', event => {
+      const handle = event.target.closest(handleSelector);
+      if (!handle) return;
+      const target = handle.closest(targetSelector);
+      sortDrag = { kind, owner: target.dataset.sortOwner, id: target.dataset.sortId };
+      event.dataTransfer.effectAllowed = 'move';
+      event.dataTransfer.setData('text/plain', sortDrag.id);
+    });
+    container.addEventListener('dragover', event => {
+      if (sortDrag?.kind !== kind) return;
+      const target = event.target.closest(targetSelector);
+      const previous = container.querySelector('[data-insert]');
+      if (previous && previous !== target) delete previous.dataset.insert;
+      if (horizontal) {
+        const table = event.target.closest(`[data-design-table="${sortDrag.owner}"]`);
+        if (table) {
+          const bounds = table.getBoundingClientRect();
+          if (event.clientX < bounds.left + 24) table.scrollLeft -= 14;
+          if (event.clientX > bounds.right - 24) table.scrollLeft += 14;
+        }
+      }
+      if (!belongsToDrag(target)) return;
+      event.preventDefault();
+      event.dataTransfer.dropEffect = 'move';
+      if (target.dataset.sortId !== sortDrag.id) target.dataset.insert = sortSide(event, target, horizontal) ? 'after' : 'before';
+    });
+    container.addEventListener('dragleave', event => {
+      const target = event.target.closest(`${targetSelector}[data-insert]`);
+      if (target && !target.contains(event.relatedTarget)) delete target.dataset.insert;
+    });
+    container.addEventListener('drop', event => {
+      const target = event.target.closest(targetSelector);
+      if (!belongsToDrag(target)) return;
+      event.preventDefault();
+      container.querySelectorAll('[data-insert]').forEach(element => { delete element.dataset.insert; });
+      moveSortable(kind, Number(sortDrag.owner), Number(sortDrag.id), Number(target.dataset.sortId), sortSide(event, target, horizontal));
+      sortDrag = null;
+    });
+    container.addEventListener('keydown', event => {
+      const handle = event.target.closest(handleSelector);
+      const backward = horizontal ? 'ArrowLeft' : 'ArrowUp';
+      const forward = horizontal ? 'ArrowRight' : 'ArrowDown';
+      if (!handle || ![backward, forward].includes(event.key)) return;
+      event.preventDefault();
+      const source = handle.closest(targetSelector);
+      const after = event.key === forward;
+      const target = after ? source.nextElementSibling : source.previousElementSibling;
+      if (!target?.matches(targetSelector)) return;
+      moveSortable(kind, Number(source.dataset.sortOwner), Number(source.dataset.sortId), Number(target.dataset.sortId), after);
+    });
+  }
+
+  configureSorting(canvas, 'column', true);
+  configureSorting(properties, 'option', false);
+
   document.querySelector('.catalog').addEventListener('dragstart', event => {
     const control = event.target.closest('[data-type]');
     if (!control) return;
@@ -966,6 +1356,8 @@
   });
   document.addEventListener('dragend', () => {
     dragType = null;
+    sortDrag = null;
+    document.querySelectorAll('[data-insert]').forEach(element => { delete element.dataset.insert; });
     canvas.querySelector('.drag-over')?.classList.remove('drag-over');
   });
   canvas.addEventListener('dragover', event => {
