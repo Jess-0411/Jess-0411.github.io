@@ -68,7 +68,7 @@
   .canvas-label span { color: var(--muted); font-size: 12px; }
   .phone { width: min(100%, 414px); margin: 0 auto; padding: 10px; border: 1px solid #dce6e1; border-radius: 27px; background: #fff; box-shadow: 0 14px 36px #25483a19; }
   .phone-screen { display: grid; gap: 10px; min-height: 490px; align-content: start; padding: 14px 11px; border-radius: 19px; background: #f2f5f3; }
-  .design-card, .detail-card, .drop-root { min-width: 0; background: #fff; border: 1px solid var(--border); border-radius: 11px; }
+  .design-card, .detail-card { min-width: 0; background: #fff; border: 1px solid var(--border); border-radius: 11px; }
   .design-card { padding: 11px; cursor: pointer; }
   .design-card:hover, .detail-card.designer:hover { border-color: #88b9a8; }
   .design-card.selected, .detail-card.designer.selected, .design-child.selected { border-color: var(--green); box-shadow: inset 3px 0 0 var(--green); }
@@ -90,11 +90,10 @@
   .design-child[data-insert="before"]::after { top: 0; }
   .design-child[data-insert="after"]::after { bottom: 0; }
   .sort-hint { padding: 2px 0 4px; }
-  .detail-drop, .drop-root { border: 1px dashed #a8c6b9; color: var(--green-dark); padding: 8px; text-align: center; }
+  .detail-drop { border: 1px dashed #a8c6b9; color: var(--green-dark); padding: 8px; text-align: center; }
   .detail-drop { margin-top: 8px; border-radius: 7px; background: #f7fbf9; font-size: 12px; }
-  .drop-root { background: #f5f9f7; border-radius: 9px; }
-  .drop-root:hover, .drag-over { background: #dcf4e9 !important; border-color: var(--green) !important; }
-  .drop-root:focus-visible { outline-offset: 2px; }
+  .detail-card.drag-over, .design-card.drag-over { background: #dcf4e9 !important; border-color: var(--green) !important; }
+  .phone-screen.drag-over { outline: 2px dashed #88b9a8; outline-offset: -5px; }
   .design-add { font-size: 12px; text-align: center; padding-top: 8px; color: var(--green-dark); overflow-wrap: anywhere; }
   .properties { padding: 22px 16px; border-left: 1px solid var(--border); }
   .section { border-top: 1px solid var(--border); padding-top: 14px; margin-top: 16px; }
@@ -334,7 +333,7 @@
   </aside>
   <section class="canvas" aria-labelledby="canvas-title">
     <div class="canvas-label"><h2 id="canvas-title">表单画布</h2><span>手机视图</span></div>
-    <div class="phone"><div class="phone-screen" id="canvas"></div></div>
+    <div class="phone"><div class="phone-screen" id="canvas" data-drop="root"></div></div>
   </section>
   <aside class="panel properties" id="properties" aria-label="控件属性"></aside>
 </main>
@@ -661,8 +660,7 @@
   function renderCanvas() {
     const scrolls = new Map([...canvas.querySelectorAll('[data-design-table]')].map(table => [table.dataset.designTable, table.scrollLeft]));
     canvas.innerHTML = state.items.map(item => isDetail(item) ? renderDesignDetail(item) :
-      `<div class="design-card ${state.selected === item.id ? 'selected' : ''}" role="button" tabindex="0" data-action="select-item" data-id="${item.id}"><p class="field-title">${requiredMark(item)}${escapeHTML(titleOf(item))}</p>${designValue(item)}</div>`).join('') +
-      '<button type="button" class="drop-root" data-drop="root" data-action="select-root">添加到表单外层</button>';
+      `<div class="design-card ${state.selected === item.id ? 'selected' : ''}" role="button" tabindex="0" data-action="select-item" data-id="${item.id}"><p class="field-title">${requiredMark(item)}${escapeHTML(titleOf(item))}</p>${designValue(item)}</div>`).join('');
     canvas.querySelectorAll('[data-design-table]').forEach(table => { table.scrollLeft = scrolls.get(table.dataset.designTable) || 0; });
   }
 
@@ -1080,7 +1078,6 @@
     const itemId = Number(target.dataset.id);
     switch (action) {
       case 'add-control': addControl(type, type === 'detail' ? null : state.selected); break;
-      case 'select-root': select(null); break;
       case 'select-item': select(itemId); break;
       case 'select-child': select(itemId, Number(field)); break;
       case 'set-mode': setMode(itemId, mode, preview.open); break;
@@ -1424,6 +1421,10 @@
     sortDrag = null;
     document.querySelectorAll('[data-insert]').forEach(element => { delete element.dataset.insert; });
     canvas.querySelector('.drag-over')?.classList.remove('drag-over');
+    canvas.classList.remove('drag-over');
+  });
+  canvas.addEventListener('click', event => {
+    if (event.target === canvas) select(null);
   });
   canvas.addEventListener('dragover', event => {
     if (!dragType) return;
@@ -1454,3 +1455,4 @@
 </script>
 </body>
 </html>
+
